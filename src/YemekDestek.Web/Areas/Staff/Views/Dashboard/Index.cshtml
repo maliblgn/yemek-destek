@@ -1,0 +1,110 @@
+@model StaffDashboardViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var s = Model.TodayStatus;
+    var day = s?.Today;
+    var chart = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        labels = Model.Last14Days.Select(p => p.Date.ToString("dd.MM")),
+        applications = Model.Last14Days.Select(p => p.Applications),
+        delivered = Model.Last14Days.Select(p => p.Delivered),
+        capacity = Model.Last14Days.Select(p => p.Capacity)
+    });
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Genel Bakış</h1>
+        <p class="yd-page-sub">@Model.InstitutionName · @TurkeyTime.FormatDate(Model.Today)</p>
+    </div>
+    @if (day is null)
+    {
+        <a class="btn btn-yellow" asp-controller="Days" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Bugünün Dağıtımını Aç</a>
+    }
+    else if (s!.Phase is DistributionPhase.Allocated or DistributionPhase.Pickup)
+    {
+        <a class="btn btn-yellow" asp-controller="Delivery" asp-action="Index"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> Teslim Ekranını Aç</a>
+    }
+    else
+    {
+        <a class="btn btn-yellow" asp-controller="Days" asp-action="Details" asp-route-id="@day.Id"><i class="bi bi-list-ol" aria-hidden="true"></i> Başvuru Listesi</a>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat tone-blue">
+            <div class="yd-stat-label">Bugünkü dağıtım</div>
+            @if (day is null)
+            {
+                <div class="yd-stat-value">Açılmadı</div>
+                <div class="yd-stat-hint">Porsiyon sayısı belli olunca dağıtımı açın.</div>
+            }
+            else
+            {
+                <div class="yd-stat-value">@day.Capacity <span class="fs-6 fw-normal">paket</span></div>
+                <div class="mt-2"><span class="yd-pill @Display.Badge(s!.Phase!.Value)">@Display.Phase(s.Phase.Value)</span></div>
+            }
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat">
+            <div class="yd-stat-label">Başvuru</div>
+            <div class="yd-stat-value">@(s?.Applications ?? 0) <span class="fs-6 fw-normal">kişi</span></div>
+            <div class="yd-stat-hint">@(day is null ? "-" : $"Başvuru {TurkeyTime.FormatTime(day.ApplicationOpensAt)}–{TurkeyTime.FormatTime(day.ApplicationClosesAt)}")</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat tone-green">
+            <div class="yd-stat-label">Teslim edilen</div>
+            <div class="yd-stat-value">@(s?.Delivered ?? 0) / @(s?.Approved ?? 0)</div>
+            <div class="yd-stat-hint">@(day is null ? "-" : $"Teslim {TurkeyTime.FormatTime(day.PickupStartsAt)}–{TurkeyTime.FormatTime(day.PickupEndsAt)}")</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat tone-red">
+            <div class="yd-stat-label">Bekleme listesi</div>
+            <div class="yd-stat-value">@(s?.Waitlisted ?? 0) <span class="fs-6 fw-normal">kişi</span></div>
+            <div class="yd-stat-hint">Porsiyon artarsa gişeden sırayla teslim edilebilir.</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="yd-card h-100">
+            <div class="yd-card-head"><h2 class="yd-card-title">Son 14 gün</h2></div>
+            <div class="yd-card-body">
+                <div style="height:260px"><canvas data-chart="@chart" role="img" aria-label="Son 14 günün kontenjan, başvuru ve teslim grafiği"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="yd-card h-100">
+            <div class="yd-card-head">
+                <h2 class="yd-card-title">Planlanan dağıtımlar</h2>
+                <a class="small" asp-controller="Days" asp-action="Create" asp-route-date="@Model.Today.AddDays(1).ToString("yyyy-MM-dd")">Yarın için aç</a>
+            </div>
+            <div class="yd-card-body">
+                @if (Model.Upcoming.Count == 0)
+                {
+                    <p class="small text-muted mb-0">İleri tarihli dağıtım yok. Porsiyon sayısı belli olmadan dağıtım açmayın; kontenjan sonradan düzenlenebilir.</p>
+                }
+                else
+                {
+                    @foreach (var d in Model.Upcoming)
+                    {
+                        <a class="d-flex justify-content-between align-items-center py-2 border-bottom text-decoration-none text-reset" asp-controller="Days" asp-action="Details" asp-route-id="@d.Id">
+                            <span>@d.Date.ToString("d MMMM dddd")</span>
+                            <span class="small text-muted">@d.Capacity paket</span>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

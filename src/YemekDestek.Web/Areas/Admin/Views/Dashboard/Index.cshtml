@@ -1,0 +1,88 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var chart = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        labels = Model.Last14Days.Select(p => p.Date.ToString("dd.MM")),
+        applications = Model.Last14Days.Select(p => p.Applications),
+        delivered = Model.Last14Days.Select(p => p.Delivered),
+        capacity = Model.Last14Days.Select(p => p.Capacity)
+    });
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Genel Bakış</h1>
+        <p class="yd-page-sub">@TurkeyTime.FormatDate(Model.Today)</p>
+    </div>
+    <a class="btn btn-yellow" asp-controller="Reports" asp-action="Index"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Rapor Al</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat tone-blue">
+            <div class="yd-stat-label">Bugünkü dağıtımlar</div>
+            <div class="yd-stat-value">@Model.DaysToday <span class="fs-6 fw-normal">kurum</span></div>
+            <div class="yd-stat-hint">Başvuru — Teslim — Tamamlandı</div>
+            <div class="d-flex gap-2 mt-2 flex-wrap">
+                <span class="yd-pill badge-soft-green">@Model.AcceptingToday Başvuru</span>
+                <span class="yd-pill badge-soft-purple">@Model.AllocatedToday Teslim</span>
+                <span class="yd-pill badge-soft-yellow">@Model.CompletedToday Bitti</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat">
+            <div class="yd-stat-label">Bugün teslim edilen</div>
+            <div class="yd-stat-value">@Model.DeliveredToday / @Model.CapacityToday <span class="fs-6 fw-normal">paket</span></div>
+            <div class="yd-stat-hint">Toplam başvuru: @Model.ApplicationsToday · Tüm zamanlar: @Model.TotalDelivered.ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat tone-red">
+            <div class="yd-stat-label">Bekleme listesi</div>
+            <div class="yd-stat-value">@Model.WaitlistedToday <span class="fs-6 fw-normal">kişi</span></div>
+            <div class="yd-stat-hint">Kontenjan dışında kalan; bir sonraki dağıtımda öncelikli</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="yd-stat tone-purple">
+            <div class="yd-stat-label">Başvuru sahipleri</div>
+            <div class="yd-stat-value">@Model.ApplicantCount <span class="fs-6 fw-normal">kayıtlı</span></div>
+            <div class="yd-stat-hint">Son 30 günde başvuran: @Model.ActiveApplicants30Days · Yeni geri bildirim: @Model.NewFeedbackCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="yd-card mb-4">
+    <div class="yd-card-head">
+        <div>
+            <h2 class="yd-card-title">Kurum bazlı bugünkü durum</h2>
+            <div class="small-label">Dağıtım durumunu ve teslim ilerlemesini kurum bazında izleyin.</div>
+        </div>
+    </div>
+    <div class="yd-card-body">
+        @if (Model.Institutions.Count == 0)
+        {
+            <div class="yd-note">
+                <div class="yd-note-title">Kurum yok</div>
+                Görüntülenecek aktif kurum bulunamadı — önce <a asp-controller="Institutions" asp-action="Create">Kurum Yönetimi</a> üzerinden kayıt oluşturun.
+            </div>
+        }
+        else
+        {
+            <partial name="_InstitutionStatusTable" model="Model.Institutions" />
+        }
+    </div>
+</div>
+
+<div class="yd-card">
+    <div class="yd-card-head"><h2 class="yd-card-title">Son 14 gün</h2><span class="small-label">Kontenjan, başvuru ve teslim</span></div>
+    <div class="yd-card-body">
+        <div style="height:280px"><canvas id="dailyChart" data-chart="@chart" role="img" aria-label="Son 14 günün kontenjan, başvuru ve teslim grafiği"></canvas></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

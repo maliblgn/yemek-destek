@@ -1,0 +1,17 @@
+@{
+    Layout = "_Base";
+    ViewData["HasSidebar"] = true;
+}
+<partial name="_Topbar" />
+<div class="yd-shell">
+    <nav id="sidebar" class="yd-sidebar" aria-label="Panel menüsü">
+        <partial name="_Sidebar" />
+    </nav>
+    <main id="main" class="yd-content">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+</div>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

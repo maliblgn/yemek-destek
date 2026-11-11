@@ -1,0 +1,56 @@
+@model IReadOnlyList<Announcement>
+@{
+    ViewData["Title"] = "Duyurular";
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var now = DateTime.UtcNow;
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">@(isAdmin ? "Duyuru Sistemi" : "Duyurular")</h1>
+        <p class="yd-page-sub">@(isAdmin ? "Genel ve kurum duyuruları başvuru sahiplerinin panelindeki Duyuru Panosu'nda görünür." : "Kurumunuzun duyuruları başvuru sahiplerinin Duyuru Panosu'nda görünür.")</p>
+    </div>
+    <a class="btn btn-yellow" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Duyuru Yayınla</a>
+</div>
+
+<div class="yd-card">
+    @if (Model.Count == 0)
+    {
+        <div class="yd-empty">
+            <div class="yd-empty-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></div>
+            <div class="yd-empty-title">Henüz duyuru yok</div>
+            <p class="yd-empty-text">Örneğin dağıtım saatlerinde değişiklik veya tatil günlerini duyurabilirsiniz.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="yd-table">
+                <thead><tr><th>Başlık</th>@if (isAdmin) { <th>Kapsam</th> }<th>Yayın</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        var live = a.ExpiresAt is null || a.ExpiresAt > now;
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@a.Title</div>
+                                <div class="small text-muted text-truncate" style="max-width:420px">@a.Body</div>
+                            </td>
+                            @if (isAdmin) { <td>@(a.Institution?.Name ?? "Genel")</td> }
+                            <td class="text-nowrap">@TurkeyTime.FormatDateTime(a.PublishedAt)</td>
+                            <td>
+                                <span class="yd-pill @(live ? "badge-soft-green" : "badge-soft-gray")">@(live ? "Yayında" : "Süresi doldu")</span>
+                                @if (a.ExpiresAt is DateTime e && live) { <div class="small text-muted">Son gün: @DateOnly.FromDateTime(TurkeyTime.ToLocal(e).AddMinutes(-1)).ToString("dd.MM.yyyy")</div> }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-soft" asp-action="Edit" asp-route-id="@a.Id">Düzenle</a>
+                                <form method="post" asp-action="Delete" asp-route-id="@a.Id" class="d-inline" data-confirm="Duyuru kaldırılsın mı?">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Kaldır</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

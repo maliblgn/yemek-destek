@@ -1,0 +1,32 @@
+@model NotificationsViewModel
+@{
+    ViewData["Title"] = "Bildirimler";
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Bildirimler</h1>
+        <p class="yd-page-sub">Son 50 bildirim</p>
+    </div>
+    <a class="btn btn-outline-soft" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Panelim</a>
+</div>
+<div class="yd-card" style="max-width:820px">
+    <div class="yd-card-body">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="yd-empty py-3">
+                <div class="yd-empty-icon"><i class="bi bi-bell" aria-hidden="true"></i></div>
+                <div class="yd-empty-text">Henüz bildiriminiz yok.</div>
+            </div>
+        }
+        @foreach (var n in Model.Items)
+        {
+            <div class="yd-notif @(n.IsRead ? "" : "unread")">
+                <div class="d-flex justify-content-between gap-2">
+                    <div class="yd-notif-title fw-semibold small">@n.Title</div>
+                    <div class="small text-muted text-nowrap">@TurkeyTime.FormatDateTime(n.CreatedAt)</div>
+                </div>
+                <div class="small mt-1">@n.Body</div>
+            </div>
+        }
+    </div>
+</div>

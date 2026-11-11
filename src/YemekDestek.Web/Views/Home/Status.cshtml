@@ -1,0 +1,12 @@
+@model StatusViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="yd-section">
+    <div class="yd-card yd-empty">
+        <div class="yd-empty-icon">@Model.Code</div>
+        <h1 class="yd-empty-title">@Model.Title</h1>
+        <p class="yd-empty-text">@Model.Message</p>
+        <a class="btn btn-yellow mt-2" href="/">Ana sayfaya dön</a>
+    </div>
+</div>

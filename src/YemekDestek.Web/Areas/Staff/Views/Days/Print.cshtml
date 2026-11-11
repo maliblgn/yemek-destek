@@ -1,0 +1,36 @@
+@model DayDetailsViewModel
+@{
+    Layout = "_Base";
+    ViewData["Title"] = $"Teslim listesi {Model.Day.Date:dd.MM.yyyy}";
+    var rows = Model.Rows.Where(r => r.Status is ApplicationStatus.Approved or ApplicationStatus.Delivered or ApplicationStatus.Waitlisted or ApplicationStatus.NoShow).ToList();
+}
+<div class="container py-4" style="max-width:900px">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h1 class="h5 fw-bold mb-1">@Model.Day.Institution.Name · Teslim Listesi</h1>
+            <div class="small text-muted">@TurkeyTime.FormatDate(Model.Day.Date) · Teslim @TurkeyTime.FormatTime(Model.Day.PickupStartsAt)–@TurkeyTime.FormatTime(Model.Day.PickupEndsAt) · Kontenjan @Model.Day.Capacity</div>
+        </div>
+        <button type="button" class="btn btn-yellow no-print" data-print><i class="bi bi-printer" aria-hidden="true"></i> Yazdır</button>
+    </div>
+    @if (Model.Day.Status == DistributionStatus.Scheduled)
+    {
+        <div class="alert alert-warning small no-print">Sıralama henüz yapılmadı; bu liste canlı sıradır ve değişebilir.</div>
+        rows = Model.Rows.Where(r => r.Status == ApplicationStatus.Pending).ToList();
+    }
+    <table class="table table-sm table-bordered small align-middle">
+        <thead class="table-light"><tr><th style="width:50px">Sıra</th><th>Ad soyad</th><th>Telefon</th><th>Durum</th><th style="width:160px">Teslim / İmza</th></tr></thead>
+        <tbody>
+            @foreach (var r in rows)
+            {
+                <tr>
+                    <td class="text-end">@r.Position</td>
+                    <td>@r.FullName @(r.HasPriority ? "(öncelikli)" : "")</td>
+                    <td>@r.MaskedPhone</td>
+                    <td>@Display.Status(r.Status)</td>
+                    <td>@(r.DeliveredAt is DateTime at ? TurkeyTime.FormatTime(at) : "")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="small text-muted">Bu liste kişisel veri içerir. Dağıtım sonrası imha edin.</p>
+</div>

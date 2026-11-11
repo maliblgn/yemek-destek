@@ -1,0 +1,71 @@
+@model UserDetailViewModel
+@{
+    ViewData["Title"] = Model.User.FullName;
+    var u = Model.User;
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">@u.FullName</h1>
+        <p class="yd-page-sub">@PhoneNumber.Format(u.PhoneNumber) · Kayıt @TurkeyTime.FormatDateTime(u.CreatedAt)@(Model.CreatedAtCounter ? " · Gişeden kaydedildi" : "")</p>
+    </div>
+    <a class="btn btn-outline-soft" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kullanıcılar</a>
+</div>
+
+@if (Model.NoShowCount >= Model.NoShowThreshold)
+{
+    <div class="yd-note danger mb-3">
+        <div class="yd-note-title">Gelmeme uyarı eşiği aşıldı</div>
+        Bu kişi onaylanan yemeğini @Model.NoShowCount kez teslim almadı. Gerekirse kişiyle görüşüp hesabını askıya alabilirsiniz.
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="yd-card">
+            <div class="yd-card-head"><h2 class="yd-card-title">Başvuru geçmişi</h2><span class="small text-muted">Son 100 kayıt</span></div>
+            @if (Model.Applications.Count == 0)
+            {
+                <div class="yd-empty"><div class="yd-empty-text">Henüz başvuru yok.</div></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="yd-table">
+                        <thead><tr><th>Tarih</th><th>Kurum</th><th>Başvuru saati</th><th class="text-end">Sıra</th><th>Durum</th></tr></thead>
+                        <tbody>
+                            @foreach (var a in Model.Applications)
+                            {
+                                <tr>
+                                    <td>@a.DistributionDate.ToString("dd.MM.yyyy")</td>
+                                    <td>@a.DistributionDay.Institution.Name</td>
+                                    <td>@TurkeyTime.FormatTime(a.CreatedAt)@(a.HasPriority ? " · öncelikli" : "")</td>
+                                    <td class="text-end">@(a.QueuePosition?.ToString() ?? "-")</td>
+                                    <td><span class="yd-pill @Display.Badge(a.Status)">@Display.Status(a.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="yd-card">
+            <div class="yd-card-head"><h2 class="yd-card-title">İşlemler</h2></div>
+            <div class="yd-card-body d-grid gap-2">
+                <div class="small mb-1">Durum: <span class="yd-pill @(u.IsSuspended ? "badge-soft-red" : "badge-soft-green")">@(u.IsSuspended ? "Askıda" : "Aktif")</span></div>
+                <form method="post" asp-action="ResetPassword" asp-route-id="@u.Id" data-confirm="Yeni geçici şifre oluşturulsun mu?">
+                    <button class="btn btn-outline-soft w-100" type="submit"><i class="bi bi-key" aria-hidden="true"></i> Geçici Şifre Oluştur</button>
+                </form>
+                <form method="post" asp-action="Suspend" asp-route-id="@u.Id" asp-route-suspend="@(!u.IsSuspended)"
+                      data-confirm="@(u.IsSuspended ? "Hesap yeniden etkinleştirilsin mi?" : "Hesap askıya alınsın mı? Kişi giriş ve başvuru yapamaz.")">
+                    <button class="btn w-100 @(u.IsSuspended ? "btn-outline-success" : "btn-outline-warning")" type="submit">@(u.IsSuspended ? "Etkinleştir" : "Askıya Al")</button>
+                </form>
+                <form method="post" asp-action="Delete" asp-route-id="@u.Id" data-confirm="Kişinin adı ve telefon numarası kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?">
+                    <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> Kişisel Verileri Sil</button>
+                </form>
+                <p class="small text-muted mb-0 mt-1">Silme, KVKK kapsamındaki silme taleplerinde kullanılır; dağıtım istatistikleri kimliksiz olarak korunur.</p>
+            </div>
+        </div>
+    </div>
+</div>

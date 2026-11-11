@@ -1,0 +1,180 @@
+@model ApplicantDashboardViewModel
+@{
+    ViewData["Title"] = "Panelim";
+    var a = Model.Active;
+}
+<div class="row g-3">
+    <div class="col-xl-9">
+        @if (Model.IsSuspended)
+        {
+            <div class="yd-note danger mb-3">
+                <div class="yd-note-title">Hesabınız askıya alınmış</div>
+                Yeni başvuru yapamazsınız. Ayrıntılı bilgi için kurum görevlisiyle görüşün.
+            </div>
+        }
+
+        @if (a is not null)
+        {
+            <partial name="_ActiveApplication" model="a" />
+        }
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="yd-card h-100">
+                    <div class="yd-card-head"><h2 class="yd-card-title">Özet</h2></div>
+                    <div class="yd-card-body">
+                        <div class="yd-summary-item">
+                            <span class="yd-summary-icon badge-soft-green" aria-hidden="true"><i class="bi bi-bag-check"></i></span>
+                            <div>
+                                <div class="yd-summary-label">Teslim aldığım yemek</div>
+                                <div class="yd-summary-value">@Model.TotalDelivered</div>
+                                <div class="yd-summary-hint">Toplam @Model.TotalApplications başvuru</div>
+                            </div>
+                        </div>
+                        <div class="yd-summary-item">
+                            <span class="yd-summary-icon badge-soft-purple" aria-hidden="true"><i class="bi bi-star"></i></span>
+                            <div>
+                                <div class="yd-summary-label">Öncelik hakkım</div>
+                                <div class="yd-summary-value">@Model.PriorityInstitutions.Count</div>
+                                <div class="yd-summary-hint">
+                                    @(Model.PriorityInstitutions.Count == 0 ? "Bekleme listesinde kalırsanız bir sonraki dağıtımda öncelik kazanırsınız" : string.Join(", ", Model.PriorityInstitutions) + " için öncelikli sıradasınız")
+                                </div>
+                            </div>
+                        </div>
+                        <div class="yd-summary-item">
+                            <span class="yd-summary-icon badge-soft-blue" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
+                            <div>
+                                <div class="yd-summary-label">Aktif başvurum</div>
+                                <div class="yd-summary-value">@(a is null ? 0 : 1)</div>
+                                <div class="yd-summary-hint">Günde yalnızca bir kuruma başvurabilirsiniz</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="yd-card h-100">
+                    <div class="yd-card-head"><h2 class="yd-card-title">Başvuruya Açık Dağıtımlar</h2></div>
+                    <div class="yd-card-body">
+                        @if (Model.OpenDays.Count == 0)
+                        {
+                            <div class="yd-empty py-3">
+                                <div class="yd-empty-icon"><i class="bi bi-clock" aria-hidden="true"></i></div>
+                                <div class="small text-muted">Şu an başvuruya açık dağıtım yok. Kurumlar artan porsiyon belli olunca dağıtım açar; daha sonra tekrar bakın.</div>
+                            </div>
+                        }
+                        @foreach (var o in Model.OpenDays)
+                        {
+                            var d = o.Day;
+                            var taken = Model.ActiveDates.Contains(d.Date);
+                            <div class="yd-offer @o.Tone">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <h3 class="yd-offer-title">@d.Institution.Name</h3>
+                                        <div class="yd-offer-sub">@(d.Date == Model.Today ? "Bugün" : "Yarın"), @d.Date.ToString("d MMMM")@(d.MenuNote is null ? "" : $" · {d.MenuNote}")</div>
+                                    </div>
+                                    @if (o.HasPriority) { <span class="yd-pill badge-soft-purple" title="Önceki dağıtımda bekleme listesinde kaldınız">Öncelikli</span> }
+                                </div>
+                                <div class="yd-offer-meta">
+                                    <span><i class="bi bi-box-seam" aria-hidden="true"></i> @d.Capacity paket · @o.Applications başvuru</span>
+                                    <span><i class="bi bi-pencil-square" aria-hidden="true"></i> Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</span>
+                                    <span><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</span>
+                                    <span><i class="bi bi-geo-alt" aria-hidden="true"></i> @d.Institution.District</span>
+                                </div>
+                                @if (o.Phase == DistributionPhase.Accepting && !taken && !Model.IsSuspended)
+                                {
+                                    <form method="post" asp-action="Apply" asp-route-dayId="@d.Id" class="m-0">
+                                        <button type="submit" class="btn btn-offer">Başvur</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-offer" disabled>
+                                        @(taken ? "Bu gün için başvurunuz var" : o.Phase == DistributionPhase.Upcoming ? $"Başvuru saati: {TurkeyTime.FormatTime(d.ApplicationOpensAt)}" : "Başvuru yapılamaz")
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <details class="yd-acc">
+                <summary>Geçmiş Başvurularım <span class="yd-count blue">@Model.History.Count</span></summary>
+                <div class="yd-acc-body p-0">
+                    @if (Model.History.Count == 0)
+                    {
+                        <p class="small text-muted p-3 mb-0">Henüz geçmiş başvurunuz yok.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="yd-table">
+                                <thead><tr><th>Tarih</th><th>Kurum</th><th class="text-end">Sıra</th><th>Durum</th></tr></thead>
+                                <tbody>
+                                    @foreach (var h in Model.History)
+                                    {
+                                        <tr>
+                                            <td>@h.DistributionDate.ToString("dd.MM.yyyy")</td>
+                                            <td>@h.DistributionDay.Institution.Name</td>
+                                            <td class="text-end">@(h.QueuePosition?.ToString() ?? "-")</td>
+                                            <td><span class="yd-pill @Display.Badge(h.Status)">@Display.Status(h.Status)</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </details>
+            <details class="yd-acc">
+                <summary>Nasıl çalışır? <span class="yd-count yellow">?</span></summary>
+                <div class="yd-acc-body small">
+                    <ol class="mb-0 ps-3">
+                        <li class="mb-1">Kurum, artan porsiyon sayısı belli olunca günün dağıtımını açar ve başvuru saatlerini belirler.</li>
+                        <li class="mb-1">Başvuru saatlerinde "Başvur" butonuna basın. Sıranız başvuru zamanınıza göre belirlenir.</li>
+                        <li class="mb-1">Başvuru süresi bitince sonuç bildirilir. Kontenjan içindeyseniz QR kodunuz ve 6 haneli teslim kodunuz bu sayfada görünür.</li>
+                        <li class="mb-1">Teslim saatinde kurumdaki görevliye kodunuzu gösterin.</li>
+                        <li>Kontenjan dolduysa bekleme listesine alınırsınız; o kurumun bir sonraki dağıtımına başvurursanız öncelikli sıraya geçersiniz.</li>
+                    </ol>
+                    <p class="mt-2 mb-0 text-muted">Gelemeyecekseniz başvurunuzu geri çekin; yemeğiniz başka birine ulaşsın.</p>
+                </div>
+            </details>
+            <details class="yd-acc">
+                <summary>Bildirimlerim <span class="yd-count solid"><i class="bi bi-bell" aria-hidden="true"></i></span></summary>
+                <div class="yd-acc-body small">Başvuru sonuçları ve duyurular <a asp-controller="Notifications" asp-action="Index">bildirimler sayfasında</a> yer alır.</div>
+            </details>
+        </div>
+
+        @if (a is null && Model.History.Count == 0)
+        {
+            <div class="yd-card yd-empty mt-3">
+                <div class="yd-empty-title">Hoş Geldiniz, @Model.FirstName!</div>
+                <p class="yd-empty-text mb-0">Henüz başvurunuz bulunmamaktadır. Başvuruya açık bir dağıtım olduğunda yukarıdan başvurabilirsiniz.</p>
+            </div>
+        }
+    </div>
+
+    <div class="col-xl-3">
+        <aside class="yd-card" aria-labelledby="annTitle">
+            <div class="yd-card-head"><h2 class="yd-card-title" id="annTitle">Duyuru Panosu</h2></div>
+            <div class="yd-card-body">
+                @if (Model.Announcements.Count == 0)
+                {
+                    <p class="small text-muted mb-0">Şu an yayında duyuru yok.</p>
+                }
+                @foreach (var n in Model.Announcements)
+                {
+                    <div class="yd-announce">
+                        <div class="yd-announce-title">@n.Title</div>
+                        <div class="yd-announce-meta">@(n.InstitutionName ?? "Genel duyuru") · @TurkeyTime.FormatDateTime(n.PublishedAt)</div>
+                        <div class="yd-announce-body">@n.Body</div>
+                    </div>
+                }
+            </div>
+        </aside>
+    </div>
+</div>

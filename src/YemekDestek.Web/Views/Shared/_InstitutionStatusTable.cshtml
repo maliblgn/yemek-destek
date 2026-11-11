@@ -1,0 +1,41 @@
+@model IReadOnlyList<InstitutionStatusRow>
+<div class="table-responsive">
+    <table class="yd-table">
+        <thead>
+            <tr><th>Kurum</th><th>Durum</th><th>Saatler</th><th class="text-end">Kontenjan</th><th class="text-end">Başvuru</th><th style="min-width:160px">Teslim</th><th class="text-end">Bekleme</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        @r.Name
+                        @if (r.StaffCount == 0)
+                        {
+                            <div class="small text-danger fw-normal">Görevli tanımlı değil</div>
+                        }
+                    </td>
+                    @if (r.Today is DistributionDay d)
+                    {
+                        var pct = d.Capacity == 0 ? 0 : Math.Min(100, r.Delivered * 100 / d.Capacity);
+                        <td><span class="yd-pill @Display.Badge(r.Phase!.Value)">@Display.Phase(r.Phase.Value)</span></td>
+                        <td class="small text-nowrap">B: @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)<br />T: @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</td>
+                        <td class="text-end">@d.Capacity</td>
+                        <td class="text-end">@r.Applications</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="yd-progress flex-grow-1" role="progressbar" aria-valuenow="@r.Delivered" aria-valuemin="0" aria-valuemax="@d.Capacity" aria-label="Teslim ilerlemesi"><span style="width:@(pct)%"></span></div>
+                                <span class="small text-nowrap">@r.Delivered/@d.Capacity</span>
+                            </div>
+                        </td>
+                        <td class="text-end">@r.Waitlisted</td>
+                    }
+                    else
+                    {
+                        <td colspan="6" class="text-muted small">Bugün için dağıtım açılmadı.</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

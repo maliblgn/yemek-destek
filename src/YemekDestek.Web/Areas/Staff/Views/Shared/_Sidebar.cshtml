@@ -1,0 +1,8 @@
+<div class="yd-sidebar-section">Dağıtım</div>
+<a asp-area="Staff" asp-controller="Dashboard" asp-action="Index" class="@Html.ActiveIf("Dashboard")" aria-current="@Html.AriaCurrent("Dashboard")"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Genel Bakış</a>
+<a asp-area="Staff" asp-controller="Days" asp-action="Index" class="@Html.ActiveIf("Days")" aria-current="@Html.AriaCurrent("Days")"><i class="bi bi-calendar3" aria-hidden="true"></i> Dağıtım Günleri</a>
+<a asp-area="Staff" asp-controller="Delivery" asp-action="Index" class="@Html.ActiveIf("Delivery")" aria-current="@Html.AriaCurrent("Delivery")"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> Teslim Ekranı</a>
+<a asp-area="Staff" asp-controller="Counter" asp-action="Index" class="@Html.ActiveIf("Counter")" aria-current="@Html.AriaCurrent("Counter")"><i class="bi bi-person-vcard" aria-hidden="true"></i> Gişe İşlemleri</a>
+<div class="yd-sidebar-section">Kurum</div>
+<a asp-area="Staff" asp-controller="Announcements" asp-action="Index" class="@Html.ActiveIf("Announcements")" aria-current="@Html.AriaCurrent("Announcements")"><i class="bi bi-megaphone" aria-hidden="true"></i> Duyurular</a>
+<a asp-area="Staff" asp-controller="Reports" asp-action="Index" class="@Html.ActiveIf("Reports")" aria-current="@Html.AriaCurrent("Reports")"><i class="bi bi-bar-chart" aria-hidden="true"></i> Raporlar</a>

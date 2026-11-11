@@ -1,0 +1,48 @@
+@model AnnouncementFormViewModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Duyuru Yayınla" : "Duyuruyu Düzenle";
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+<div class="yd-page-head">
+    <div><h1 class="yd-page-title">@ViewData["Title"]</h1></div>
+    <a class="btn btn-outline-soft" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Duyurular</a>
+</div>
+<div class="yd-card" style="max-width:760px">
+    <div class="yd-card-body">
+        <form method="post" asp-action="Save" novalidate>
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" maxlength="150" />
+                <span asp-validation-for="Title"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Body" class="form-label"></label>
+                <textarea asp-for="Body" class="form-control" rows="6" maxlength="2000"></textarea>
+                <span asp-validation-for="Body"></span>
+            </div>
+            <div class="row g-3 mb-4">
+                @if (isAdmin)
+                {
+                    <div class="col-md-6">
+                        <label asp-for="InstitutionId" class="form-label"></label>
+                        <select asp-for="InstitutionId" asp-items="ViewBag.Institutions" class="form-select">
+                            <option value="">Genel (tüm kullanıcılar)</option>
+                        </select>
+                    </div>
+                }
+                <div class="col-md-6">
+                    <label asp-for="ExpiresOn" class="form-label"></label>
+                    <input asp-for="ExpiresOn" class="form-control" type="date" />
+                    <div class="form-text">Boş bırakırsanız siz kaldırana kadar yayında kalır.</div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-soft" asp-action="Index">Vazgeç</a>
+                <button type="submit" class="btn btn-yellow px-4">Yayınla</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

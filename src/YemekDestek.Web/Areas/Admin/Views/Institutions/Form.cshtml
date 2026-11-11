@@ -1,0 +1,97 @@
+@model InstitutionFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Kurum Ekle" : "Kurumu Düzenle";
+    var types = Enum.GetValues<InstitutionType>().Select(t => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(Display.Type(t), t.ToString()));
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">@ViewData["Title"]</h1>
+        <p class="yd-page-sub">Varsayılan saatler, görevlinin "Dağıtım Aç" ekranında hazır gelir.</p>
+    </div>
+    <a class="btn btn-outline-soft" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kurumlar</a>
+</div>
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="yd-card">
+                <div class="yd-card-head"><h2 class="yd-card-title">Kurum bilgileri</h2></div>
+                <div class="yd-card-body row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Type" class="form-label"></label>
+                        <select asp-for="Type" asp-items="types" class="form-select"></select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="District" class="form-label"></label>
+                        <input asp-for="District" class="form-control" />
+                        <span asp-validation-for="District"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" />
+                        <span asp-validation-for="City"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ContactPhone" class="form-label"></label>
+                        <input asp-for="ContactPhone" class="form-control" type="tel" />
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" role="switch" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+                        <div class="form-text">Pasif kurumlar başvuru almaz ve ana sayfada görünmez; geçmiş kayıtları korunur.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="yd-card">
+                <div class="yd-card-head"><h2 class="yd-card-title">Varsayılan dağıtım ayarları</h2></div>
+                <div class="yd-card-body row g-3">
+                    <div class="col-12">
+                        <label asp-for="DefaultCapacity" class="form-label"></label>
+                        <input asp-for="DefaultCapacity" class="form-control" type="number" min="1" max="5000" />
+                        <span asp-validation-for="DefaultCapacity"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="DefaultApplicationOpens" class="form-label"></label>
+                        <input asp-for="DefaultApplicationOpens" class="form-control" type="time" />
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="DefaultApplicationCloses" class="form-label"></label>
+                        <input asp-for="DefaultApplicationCloses" class="form-control" type="time" />
+                        <span asp-validation-for="DefaultApplicationCloses"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="DefaultPickupStarts" class="form-label"></label>
+                        <input asp-for="DefaultPickupStarts" class="form-control" type="time" />
+                        <span asp-validation-for="DefaultPickupStarts"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="DefaultPickupEnds" class="form-label"></label>
+                        <input asp-for="DefaultPickupEnds" class="form-control" type="time" />
+                        <span asp-validation-for="DefaultPickupEnds"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a class="btn btn-outline-soft" asp-action="Index">Vazgeç</a>
+                <button type="submit" class="btn btn-yellow px-4">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

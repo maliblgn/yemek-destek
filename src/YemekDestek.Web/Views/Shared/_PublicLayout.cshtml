@@ -1,0 +1,24 @@
+@{
+    Layout = "_Base";
+}
+<partial name="_Topbar" />
+<main id="main">
+    @if (TempData.Peek("Success") is not null || TempData.Peek("Error") is not null)
+    {
+        <div class="yd-section pb-0"><partial name="_Alerts" /></div>
+    }
+    @RenderBody()
+</main>
+<footer class="yd-footer">
+    <div class="yd-footer-inner">
+        <span>Yemek Destek ve Dağıtım Otomasyonu · Selçuk Üniversitesi Topluma Hizmet Uygulamaları projesi</span>
+        <span>
+            <a href="/kvkk">KVKK Aydınlatma Metni</a> ·
+            <a asp-area="" asp-controller="Legal" asp-action="Privacy">Gizlilik</a> ·
+            <a asp-area="" asp-controller="Home" asp-action="Feedback">Geri Bildirim</a>
+        </span>
+    </div>
+</footer>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

@@ -1,0 +1,116 @@
+@model DayDetailsViewModel
+@{
+    var d = Model.Day;
+    ViewData["Title"] = $"Dağıtım {d.Date:dd.MM.yyyy}";
+    var canDeliver = d.Status == DistributionStatus.Allocated;
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">@TurkeyTime.FormatDate(d.Date)</h1>
+        <p class="yd-page-sub"><span class="yd-pill @Display.Badge(Model.Phase)">@Display.Phase(Model.Phase)</span> @(d.MenuNote is null ? "" : $" · {d.MenuNote}")</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 no-print">
+        @if (d.Status == DistributionStatus.Scheduled)
+        {
+            <a class="btn btn-outline-soft" asp-action="Edit" asp-route-id="@d.Id"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
+        }
+        @if (Model.Phase == DistributionPhase.Accepting)
+        {
+            <form method="post" asp-action="CloseEarly" asp-route-id="@d.Id" data-confirm="Başvurular şimdi kapatılıp sıralama yapılacak. Devam edilsin mi?">
+                <button class="btn btn-navy" type="submit"><i class="bi bi-stopwatch" aria-hidden="true"></i> Başvuruları Şimdi Kapat</button>
+            </form>
+        }
+        @if (canDeliver)
+        {
+            <a class="btn btn-yellow" asp-controller="Delivery" asp-action="Index"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> Teslim Ekranı</a>
+        }
+        @if (Model.Rows.Count > 0)
+        {
+            <a class="btn btn-outline-soft" asp-action="Print" asp-route-id="@d.Id" target="_blank" rel="noopener"><i class="bi bi-printer" aria-hidden="true"></i> Yazdır</a>
+            <a class="btn btn-outline-soft" asp-action="Export" asp-route-id="@d.Id"><i class="bi bi-download" aria-hidden="true"></i> CSV</a>
+        }
+    </div>
+</div>
+
+@if (d.Status == DistributionStatus.Cancelled)
+{
+    <div class="yd-note danger mb-3"><div class="yd-note-title">Bu dağıtım iptal edildi</div>@d.CancelReason</div>
+}
+else if (Model.Phase == DistributionPhase.AwaitingAllocation)
+{
+    <div class="yd-note warn mb-3"><div class="yd-note-title">Sıralama yapılıyor</div>Başvuru süresi doldu; sıralama birkaç saniye içinde otomatik yapılır. Sayfayı yenileyin.</div>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="yd-stat tone-blue"><div class="yd-stat-label">Kontenjan</div><div class="yd-stat-value">@d.Capacity</div><div class="yd-stat-hint">Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</div></div></div>
+    <div class="col-6 col-lg-3"><div class="yd-stat"><div class="yd-stat-label">Başvuru</div><div class="yd-stat-value">@Model.Active</div><div class="yd-stat-hint">Onaylanan: @Model.Approved</div></div></div>
+    <div class="col-6 col-lg-3"><div class="yd-stat tone-green"><div class="yd-stat-label">Teslim edilen</div><div class="yd-stat-value">@Model.Delivered</div><div class="yd-stat-hint">Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</div></div></div>
+    <div class="col-6 col-lg-3"><div class="yd-stat tone-red"><div class="yd-stat-label">Bekleme listesi</div><div class="yd-stat-value">@Model.Waitlisted</div><div class="yd-stat-hint">Sonraki dağıtımda öncelikli</div></div></div>
+</div>
+
+<div class="yd-card">
+    <div class="yd-card-head">
+        <h2 class="yd-card-title">Başvuru listesi</h2>
+        <span class="small-label">@(d.Status == DistributionStatus.Scheduled ? "Canlı sıra: öncelikliler önce, sonra başvuru saatine göre" : "Kesinleşmiş sıra")</span>
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="yd-empty">
+            <div class="yd-empty-title">Henüz başvuru yok</div>
+            <p class="yd-empty-text">Başvurular geldikçe burada sıralanır.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="yd-table">
+                <thead><tr><th class="text-end">Sıra</th><th>Ad soyad</th><th>Telefon</th><th>Başvuru</th><th>Durum</th><th class="text-end">Gelmeme</th><th class="no-print"></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        var inactive = r.Status is ApplicationStatus.Withdrawn or ApplicationStatus.Cancelled;
+                        <tr class="@(inactive ? "text-muted" : "")">
+                            <td class="text-end fw-semibold">@(r.Position?.ToString() ?? "-")</td>
+                            <td>
+                                @r.FullName
+                                @if (r.HasPriority) { <span class="yd-pill badge-soft-purple ms-1" title="Önceki dağıtımda bekleme listesinde kaldı">Öncelikli</span> }
+                                @if (r.ByStaff) { <span class="yd-pill badge-soft-gray ms-1" title="Gişeden başvuru">Gişe</span> }
+                            </td>
+                            <td class="text-nowrap">@r.MaskedPhone</td>
+                            <td>@TurkeyTime.FormatTime(r.CreatedAt)</td>
+                            <td>
+                                <span class="yd-pill @Display.Badge(r.Status)">@Display.Status(r.Status)</span>
+                                @if (r.DeliveredAt is DateTime at) { <span class="small text-muted ms-1">@TurkeyTime.FormatTime(at)</span> }
+                            </td>
+                            <td class="text-end">
+                                @if (r.NoShowCount >= Model.NoShowThreshold) { <span class="yd-pill badge-soft-red">@r.NoShowCount</span> } else { @r.NoShowCount }
+                            </td>
+                            <td class="text-end no-print">
+                                @if (canDeliver && r.Status is ApplicationStatus.Approved or ApplicationStatus.Waitlisted)
+                                {
+                                    <a class="btn btn-sm @(r.Status == ApplicationStatus.Approved ? "btn-yellow" : "btn-outline-soft")" asp-controller="Delivery" asp-action="Check" asp-route-id="@r.Id">Teslim Et</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (d.Status is DistributionStatus.Scheduled or DistributionStatus.Allocated && Model.Delivered == 0)
+{
+    <details class="yd-acc mt-4 no-print">
+        <summary><i class="bi bi-x-octagon text-danger" aria-hidden="true"></i> Dağıtımı iptal et</summary>
+        <div class="yd-acc-body">
+            <form method="post" asp-action="Cancel" asp-route-id="@d.Id" data-confirm="Dağıtım iptal edilecek ve tüm başvuru sahiplerine bildirim gidecek. Emin misiniz?" class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <label for="reason" class="form-label">İptal nedeni (başvuru sahiplerine gösterilir)</label>
+                    <input id="reason" name="reason" class="form-control" required maxlength="300" placeholder="Örn. Bugün artan yemek çıkmadı" />
+                </div>
+                <div class="col-md-4"><button class="btn btn-outline-danger w-100" type="submit">Dağıtımı İptal Et</button></div>
+            </form>
+        </div>
+    </details>
+}

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/YemekDestek.Web/YemekDestek.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YemekDestek.Tests/YemekDestek.Tests.csproj" />
+  </Folder>
+</Solution>

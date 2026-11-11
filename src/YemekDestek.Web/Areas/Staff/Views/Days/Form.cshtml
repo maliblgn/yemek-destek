@@ -1,0 +1,91 @@
+@model DayFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Dağıtım Aç" : "Dağıtımı Düzenle";
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">@ViewData["Title"]</h1>
+        <p class="yd-page-sub">Saatler kurumunuzun varsayılanlarıyla dolduruldu; o güne göre değiştirebilirsiniz.</p>
+    </div>
+    <a class="btn btn-outline-soft" asp-action="@(isNew ? "Index" : "Details")" asp-route-id="@Model.Id"><i class="bi bi-arrow-left" aria-hidden="true"></i> Geri</a>
+</div>
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="yd-card">
+                <div class="yd-card-body row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Date" class="form-label"></label>
+                        @if (Model.DateLocked)
+                        {
+                            <input asp-for="Date" class="form-control" type="date" readonly />
+                            <div class="form-text">Başvuru alındığı için tarih değiştirilemez.</div>
+                        }
+                        else
+                        {
+                            <input asp-for="Date" class="form-control" type="date" />
+                        }
+                        <span asp-validation-for="Date"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Capacity" class="form-label"></label>
+                        <input asp-for="Capacity" class="form-control" type="number" min="1" max="5000" inputmode="numeric" />
+                        <span asp-validation-for="Capacity"></span>
+                        <div class="form-text">Dağıtılacak paket sayısı. Kişi başı 1 paket verilir.</div>
+                    </div>
+
+                    <fieldset class="col-12">
+                        <legend class="form-label mb-2">Başvuru saatleri</legend>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label asp-for="ApplicationOpens" class="small-label"></label>
+                                <input asp-for="ApplicationOpens" class="form-control" type="time" />
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="ApplicationCloses" class="small-label"></label>
+                                <input asp-for="ApplicationCloses" class="form-control" type="time" />
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="col-12">
+                        <legend class="form-label mb-2">Teslim saatleri</legend>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label asp-for="PickupStarts" class="small-label"></label>
+                                <input asp-for="PickupStarts" class="form-control" type="time" />
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="PickupEnds" class="small-label"></label>
+                                <input asp-for="PickupEnds" class="form-control" type="time" />
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="col-12">
+                        <label asp-for="MenuNote" class="form-label"></label>
+                        <input asp-for="MenuNote" class="form-control" placeholder="Örn. Mercimek çorbası, pilav, ayran" maxlength="300" />
+                        <span asp-validation-for="MenuNote"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a class="btn btn-outline-soft" asp-action="@(isNew ? "Index" : "Details")" asp-route-id="@Model.Id">Vazgeç</a>
+                <button type="submit" class="btn btn-yellow px-4">@(isNew ? "Dağıtımı Aç" : "Kaydet")</button>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="yd-note">
+                <div class="yd-note-title">Nasıl işler?</div>
+                <ol class="small mb-0 ps-3 mt-2">
+                    <li>Başvuru saatlerinde ihtiyaç sahipleri başvurur; başvuru sırası korunur.</li>
+                    <li>Başvuru süresi bitince sistem sıralamayı yapar: önce önceki günden bekleme listesinde kalanlar, sonra başvuru sırasına göre kontenjan kadar kişi onaylanır.</li>
+                    <li>Onaylananlara QR ve 6 haneli teslim kodu gönderilir; kalanlar bir sonraki dağıtımda öncelik kazanır.</li>
+                    <li>Teslim saatinde <strong>Teslim Ekranı</strong>'ndan kodu okutarak paketi teslim edin.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

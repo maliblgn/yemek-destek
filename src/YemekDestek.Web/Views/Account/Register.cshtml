@@ -1,0 +1,75 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+<div class="yd-auth-wrap">
+    <div class="yd-auth-card">
+        <h1 class="yd-auth-title">Yemek Desteği İçin Kayıt</h1>
+        <p class="yd-auth-sub">Kayıt ücretsizdir. Telefon numaranız giriş bilginiz olarak kullanılır.</p>
+
+        <form method="post" asp-action="Register" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <div class="yd-field">
+                    <span class="yd-field-icon" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+                    <input asp-for="FullName" autocomplete="name" placeholder="Adınız ve soyadınız" autofocus />
+                </div>
+                <span asp-validation-for="FullName"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <div class="yd-field">
+                    <span class="yd-field-icon" aria-hidden="true"><i class="bi bi-phone-fill"></i></span>
+                    <span class="yd-field-addon" aria-hidden="true">+90</span>
+                    <input asp-for="Phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="5XX XXX XX XX" data-phone />
+                </div>
+                <span asp-validation-for="Phone"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="yd-field">
+                        <span class="yd-field-icon" aria-hidden="true"><i class="bi bi-lock-fill"></i></span>
+                        <input asp-for="Password" autocomplete="new-password" placeholder="En az 8 karakter" aria-describedby="pwHelp" />
+                        <button type="button" class="yd-eye" data-toggle-password="#Password" aria-label="Şifreyi göster" aria-pressed="false" data-no-lock>
+                            <i class="bi bi-eye-fill" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <div class="yd-field">
+                        <span class="yd-field-icon" aria-hidden="true"><i class="bi bi-lock-fill"></i></span>
+                        <input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Şifrenizi tekrar girin" />
+                    </div>
+                    <span asp-validation-for="ConfirmPassword"></span>
+                </div>
+                <div id="pwHelp" class="form-text mt-1">Şifre en az 8 karakter olmalı ve en az bir rakam içermelidir.</div>
+            </div>
+
+            <div class="yd-note warn mb-4">
+                <div class="form-check m-0">
+                    <input class="form-check-input" type="checkbox" name="KvkkConsent" id="KvkkConsent" value="true" @(Model.KvkkConsent ? "checked" : "") />
+                    <label class="form-check-label small" for="KvkkConsent">
+                        <a href="/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>'ni okudum. Yemek başvurularımın yürütülmesi için
+                        adımın ve telefon numaramın işlenmesine açık rıza veriyorum.
+                    </label>
+                </div>
+                <span asp-validation-for="KvkkConsent"></span>
+            </div>
+
+            <button type="submit" class="btn-auth">
+                <i class="bi bi-person-plus me-1" aria-hidden="true"></i> Kayıt Ol
+            </button>
+        </form>
+
+        <p class="yd-auth-foot">Zaten hesabınız var mı? <a href="/giris">Giriş yapın</a></p>
+        <p class="yd-auth-foot mt-2 small">Akıllı telefonunuz yoksa kurumdaki görevli sizi gişeden kaydedebilir.</p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

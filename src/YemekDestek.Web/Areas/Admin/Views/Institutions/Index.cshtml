@@ -1,0 +1,54 @@
+@model IReadOnlyList<InstitutionListItem>
+@{
+    ViewData["Title"] = "Kurum Yönetimi";
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Kurum Yönetimi</h1>
+        <p class="yd-page-sub">Yemek dağıtımı yapan yurt, yemekhane ve diğer kurumlar</p>
+    </div>
+    <a class="btn btn-yellow" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Kurum Ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="yd-note">
+        <div class="yd-note-title">Henüz kurum yok</div>
+        Dağıtım başlatmak için önce bir kurum ekleyin, ardından <a asp-controller="Staff" asp-action="Index">Personel Yönetimi</a> üzerinden o kuruma görevli tanımlayın.
+    </div>
+}
+else
+{
+    <div class="yd-card">
+        <div class="table-responsive">
+            <table class="yd-table">
+                <thead>
+                    <tr><th>Kurum</th><th>Tür</th><th>Konum</th><th class="text-end">Görevli</th><th class="text-end">Dağıtım günü</th><th>Durum</th><th><span class="visually-hidden">İşlemler</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@i.Name</td>
+                            <td>@Display.Type(i.Type)</td>
+                            <td>@i.District / @i.City</td>
+                            <td class="text-end">
+                                @if (i.StaffCount == 0)
+                                {
+                                    <span class="yd-pill badge-soft-red" title="Bu kurumda dağıtımı yönetecek görevli yok">0</span>
+                                }
+                                else
+                                {
+                                    @i.StaffCount
+                                }
+                            </td>
+                            <td class="text-end">@i.DayCount</td>
+                            <td><span class="yd-pill @(i.IsActive ? "badge-soft-green" : "badge-soft-gray")">@(i.IsActive ? "Aktif" : "Pasif")</span></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-soft" asp-action="Edit" asp-route-id="@i.Id">Düzenle</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

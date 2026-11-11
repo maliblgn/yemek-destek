@@ -1,0 +1,102 @@
+@model DeliveryViewModel
+@{
+    ViewData["Title"] = "Teslim Ekranı";
+    var c = Model.Candidate;
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Teslim Ekranı</h1>
+        <p class="yd-page-sub">
+            @if (Model.Today is DistributionDay d)
+            {
+                <span class="yd-pill @Display.Badge(Model.Phase!.Value)">@Display.Phase(Model.Phase.Value)</span>
+                <span class="ms-1">Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt) · @Model.Delivered / @Model.Approved teslim edildi · kontenjan @d.Capacity</span>
+            }
+            else
+            {
+                <span>Bugün için dağıtım açılmadı.</span>
+            }
+        </p>
+    </div>
+    @if (Model.Today is DistributionDay day)
+    {
+        <a class="btn btn-outline-soft" asp-controller="Days" asp-action="Details" asp-route-id="@day.Id"><i class="bi bi-list-ol" aria-hidden="true"></i> Başvuru Listesi</a>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="yd-card mb-3">
+            <div class="yd-card-head"><h2 class="yd-card-title">Teslim kodu</h2></div>
+            <div class="yd-card-body">
+                <form method="post" asp-action="Lookup" autocomplete="off">
+                    <label for="code" class="form-label">Kişinin 6 haneli teslim kodu</label>
+                    <input id="code" name="code" class="form-control yd-code-input mb-3" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" autofocus required />
+                    <button type="submit" class="btn btn-yellow w-100 py-2"><i class="bi bi-search" aria-hidden="true"></i> Kodu Sorgula</button>
+                </form>
+            </div>
+        </div>
+        <div class="yd-card">
+            <div class="yd-card-head"><h2 class="yd-card-title">QR kod okut</h2></div>
+            <div class="yd-card-body text-center">
+                <div id="reader" class="yd-scanner mb-3" hidden></div>
+                <p id="scanStatus" class="small text-muted" role="status">Kamerayı açıp kişinin telefonundaki QR kodu çerçeveye getirin.</p>
+                <button type="button" id="scanStart" class="btn btn-navy"><i class="bi bi-camera" aria-hidden="true"></i> Kamerayı Aç</button>
+                <button type="button" id="scanStop" class="btn btn-outline-soft" hidden>Kamerayı Kapat</button>
+                <form method="post" asp-action="Lookup" id="qrForm" hidden><input type="hidden" name="qr" id="qrValue" /></form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        @if (Model.Error is not null && c is null)
+        {
+            <div class="yd-result bad" role="alert">
+                <div class="fs-5 fw-bold mb-1"><i class="bi bi-x-circle-fill text-danger" aria-hidden="true"></i> Bulunamadı</div>
+                <div>@Model.Error</div>
+            </div>
+        }
+        else if (c is not null)
+        {
+            var tone = Model.Error is not null || !c.CanDeliver ? "bad" : c.Warning is not null ? "warn" : "ok";
+            <div class="yd-result @tone" role="@(tone == "bad" ? "alert" : "status")">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div class="fs-4 fw-bold">@c.FullName</div>
+                        <div class="small text-muted">@c.MaskedPhone · Sıra @(c.QueuePosition?.ToString() ?? "-")</div>
+                    </div>
+                    <span class="yd-pill @Display.Badge(c.Status)">@Display.Status(c.Status)</span>
+                </div>
+                @if (Model.Error is not null)
+                {
+                    <p class="mb-2 fw-semibold text-danger">@Model.Error</p>
+                }
+                else if (c.Warning is not null)
+                {
+                    <p class="mb-2 @(c.CanDeliver ? "" : "fw-semibold text-danger")">@c.Warning</p>
+                }
+                @if (c.CanDeliver && Model.Error is null)
+                {
+                    <p class="small text-muted">Kişinin kimliğini kontrol edin, paketi verin ve onaylayın.</p>
+                    <form method="post" asp-action="Deliver" asp-route-id="@c.ApplicationId">
+                        <button type="submit" class="btn btn-yellow btn-lg w-100"><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim Edildi Olarak İşaretle</button>
+                    </form>
+                }
+                <a class="btn btn-outline-soft w-100 mt-2" asp-action="Index">Yeni sorgu</a>
+            </div>
+        }
+        else
+        {
+            <div class="yd-card yd-empty h-100 d-flex flex-column justify-content-center">
+                <div class="yd-empty-icon"><i class="bi bi-qr-code" aria-hidden="true"></i></div>
+                <div class="yd-empty-title">Kod bekleniyor</div>
+                <p class="yd-empty-text">Teslim kodu girin veya QR okutun; kişinin bilgileri burada görünecek.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/html5-qrcode/html5-qrcode.min.js"></script>
+    <script src="~/js/delivery.js" asp-append-version="true"></script>
+}

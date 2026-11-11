@@ -1,0 +1,94 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Raporlar";
+    var s = Model.Summary;
+    var f = Model.Filter;
+    var chart = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        labels = Model.Series.Select(p => p.Date.ToString("dd.MM")),
+        applications = Model.Series.Select(p => p.Applications),
+        delivered = Model.Series.Select(p => p.Delivered),
+        capacity = Model.Series.Select(p => p.Capacity)
+    });
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Raporlar</h1>
+        <p class="yd-page-sub">@f.From.ToString("dd.MM.yyyy") – @f.To.ToString("dd.MM.yyyy") · iptal edilen dağıtımlar hariç</p>
+    </div>
+    <a class="btn btn-yellow" asp-action="Export" asp-route-from="@f.From.ToString("yyyy-MM-dd")" asp-route-to="@f.To.ToString("yyyy-MM-dd")" asp-route-institutionId="@(Model.Institutions is null ? null : f.InstitutionId)">
+        <i class="bi bi-download" aria-hidden="true"></i> CSV İndir
+    </a>
+</div>
+
+<form method="get" class="yd-card mb-3 no-print">
+    <div class="yd-card-body row g-2 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+            <label for="from" class="form-label">Başlangıç</label>
+            <input id="from" name="from" type="date" class="form-control" value="@f.From.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label for="to" class="form-label">Bitiş</label>
+            <input id="to" name="to" type="date" class="form-control" value="@f.To.ToString("yyyy-MM-dd")" />
+        </div>
+        @if (Model.Institutions is not null)
+        {
+            <div class="col-sm-8 col-lg-4">
+                <label for="institutionId" class="form-label">Kurum</label>
+                <select id="institutionId" name="institutionId" class="form-select" asp-items="Model.Institutions">
+                    <option value="">Tüm kurumlar</option>
+                </select>
+            </div>
+        }
+        <div class="col-sm-4 col-lg-2"><button class="btn btn-navy w-100" type="submit">Uygula</button></div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><div class="yd-stat tone-blue"><div class="yd-stat-label">Dağıtım günü</div><div class="yd-stat-value">@s.Days</div><div class="yd-stat-hint">Toplam kontenjan @s.Capacity.ToString("N0")</div></div></div>
+    <div class="col-6 col-xl-3"><div class="yd-stat"><div class="yd-stat-label">Başvuru</div><div class="yd-stat-value">@s.Applications.ToString("N0")</div><div class="yd-stat-hint">@s.UniqueApplicants.ToString("N0") farklı kişi</div></div></div>
+    <div class="col-6 col-xl-3"><div class="yd-stat tone-green"><div class="yd-stat-label">İsraftan kurtarılan porsiyon</div><div class="yd-stat-value">@s.Delivered.ToString("N0")</div><div class="yd-stat-hint">Teslim oranı: %@((s.DeliveryRate * 100).ToString("0"))</div></div></div>
+    <div class="col-6 col-xl-3"><div class="yd-stat tone-red"><div class="yd-stat-label">Gelmeyen / bekleme</div><div class="yd-stat-value">@s.NoShow / @s.Waitlisted</div><div class="yd-stat-hint">Onaylanıp alınmayan / kontenjan dışı kalan</div></div></div>
+</div>
+
+<div class="yd-card mb-3">
+    <div class="yd-card-head"><h2 class="yd-card-title">Günlük dağılım</h2></div>
+    <div class="yd-card-body"><div style="height:260px"><canvas data-chart="@chart" role="img" aria-label="Seçilen dönemde günlük kontenjan, başvuru ve teslim grafiği"></canvas></div></div>
+</div>
+
+<div class="yd-card">
+    <div class="yd-card-head"><h2 class="yd-card-title">Dağıtım günleri</h2><span class="small-label">Kişisel veri içermez</span></div>
+    @if (s.Rows.Count == 0)
+    {
+        <div class="yd-empty"><div class="yd-empty-text">Seçilen dönemde dağıtım yok.</div></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="yd-table">
+                <thead><tr><th>Tarih</th>@if (Model.Institutions is not null) { <th>Kurum</th> }<th>Durum</th><th class="text-end">Kontenjan</th><th class="text-end">Başvuru</th><th class="text-end">Onay</th><th class="text-end">Teslim</th><th class="text-end">Gelmedi</th><th class="text-end">Bekleme</th></tr></thead>
+                <tbody>
+                    @foreach (var r in s.Rows)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@r.Date.ToString("dd.MM.yyyy")</td>
+                            @if (Model.Institutions is not null) { <td>@r.Institution</td> }
+                            <td>@Display.Status(r.Status)</td>
+                            <td class="text-end">@r.Capacity</td>
+                            <td class="text-end">@r.Applications</td>
+                            <td class="text-end">@r.Approved</td>
+                            <td class="text-end fw-semibold">@r.Delivered</td>
+                            <td class="text-end">@r.NoShow</td>
+                            <td class="text-end">@r.Waitlisted</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,53 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "Ayarlar";
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Ayarlar</h1>
+        <p class="yd-page-sub">Sistem genelindeki kurallar</p>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-xl-7">
+        <form method="post" asp-action="Index" class="yd-card" novalidate>
+            <div class="yd-card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+                <div class="mb-4">
+                    <label asp-for="DataRetentionMonths" class="form-label"></label>
+                    <input asp-for="DataRetentionMonths" class="form-control" type="number" min="0" max="120" style="max-width:160px" />
+                    <span asp-validation-for="DataRetentionMonths"></span>
+                    <div class="form-text">Bu süre boyunca giriş yapmayan ve başvurmayan başvuru sahiplerinin adı ve telefonu her gece otomatik silinir. 0 girilirse otomatik silme kapanır.</div>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="NoShowWarningThreshold" class="form-label"></label>
+                    <input asp-for="NoShowWarningThreshold" class="form-control" type="number" min="1" max="50" style="max-width:160px" />
+                    <span asp-validation-for="NoShowWarningThreshold"></span>
+                    <div class="form-text">Onaylanan yemeğini bu sayı kadar almayan kişiler listelerde kırmızı işaretlenir. Askıya alma kararı yöneticidedir.</div>
+                </div>
+                <div class="mb-2">
+                    <div class="form-check form-switch">
+                        <input asp-for="SmsEnabled" class="form-check-input" role="switch" />
+                        <label asp-for="SmsEnabled" class="form-check-label"></label>
+                    </div>
+                    <div class="form-text">Açıkken bildirimler SMS olarak da gönderilir. Bir SMS sağlayıcısı entegre edilene kadar etkisi yoktur.</div>
+                </div>
+            </div>
+            <div class="yd-card-body border-top d-flex justify-content-end">
+                <button type="submit" class="btn btn-yellow px-4">Kaydet</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-xl-5">
+        <div class="yd-card">
+            <div class="yd-card-head"><h2 class="yd-card-title">Veri saklama işini şimdi çalıştır</h2></div>
+            <div class="yd-card-body">
+                <p class="small">İş her gece kendiliğinden çalışır. Ayarı değiştirdikten sonra hemen uygulamak isterseniz elle başlatabilirsiniz.</p>
+                <form method="post" asp-action="RunRetention" data-confirm="Saklama süresini aşan hesapların kişisel verileri kalıcı olarak silinecek. Devam edilsin mi?">
+                    <button class="btn btn-outline-danger" type="submit">Şimdi Çalıştır</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

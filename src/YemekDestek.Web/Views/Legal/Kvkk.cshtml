@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "KVKK Aydınlatma Metni";
+}
+@* Draft text: must be reviewed by the project advisor and the partner institution before going live. Bump KvkkInfo.CurrentVersion on every change. *@
+<div class="yd-section">
+    <div class="yd-card">
+        <div class="yd-card-body yd-prose mx-auto">
+            <h1 class="yd-page-title mb-1">Kişisel Verilerin Korunması Aydınlatma Metni</h1>
+            <p class="small text-muted">Sürüm @KvkkInfo.CurrentVersion</p>
+
+            <p>
+                Yemek Destek ve Dağıtım Otomasyonu ("Sistem"), yurt, yemekhane ve benzeri kurumlarda artan yemeklerin ihtiyaç sahiplerine
+                ücretsiz ulaştırılması amacıyla geliştirilmiştir. 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında,
+                kişisel verilerinizin nasıl işlendiğini aşağıda açıklıyoruz.
+            </p>
+
+            <h2>1. Veri sorumlusu</h2>
+            <p>
+                Sistem, Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü Topluma Hizmet Uygulamaları dersi kapsamında
+                proje ekibi tarafından, dağıtımın yapıldığı kurumlarla iş birliği içinde yürütülmektedir.
+            </p>
+
+            <h2>2. İşlenen kişisel veriler</h2>
+            <ul>
+                <li><strong>Kimlik ve iletişim:</strong> ad soyad, cep telefonu numarası.</li>
+                <li><strong>Başvuru bilgileri:</strong> başvurduğunuz kurum ve gün, başvuru saati, sıra ve teslim durumu.</li>
+                <li><strong>İşlem güvenliği:</strong> giriş kayıtları, IP adresi, işlem zamanları.</li>
+            </ul>
+            <p>T.C. kimlik numarası, adres, sağlık veya gelir bilgisi gibi veriler <strong>istenmez ve işlenmez</strong>.</p>
+
+            <h2>3. İşleme amaçları</h2>
+            <ul>
+                <li>Yemek başvurularının alınması, sıralanması ve sonuçların size bildirilmesi,</li>
+                <li>Yemeğin doğru kişiye teslim edilmesi ve aynı gün mükerrer teslimin önlenmesi,</li>
+                <li>Kurumların hazırlayacağı paket sayısını planlayabilmesi için anonim istatistik üretilmesi,</li>
+                <li>Sistemin güvenliğinin sağlanması ve kötüye kullanımın önlenmesi.</li>
+            </ul>
+
+            <h2>4. Hukuki sebep</h2>
+            <p>
+                Kişisel verileriniz kayıt sırasında verdiğiniz açık rızaya (KVKK m.5/1) ve sistem güvenliği bakımından veri sorumlusunun
+                meşru menfaatine (KVKK m.5/2-f) dayanılarak işlenir.
+            </p>
+
+            <h2>5. Aktarım</h2>
+            <p>
+                Adınız ve maskelenmiş telefon numaranız yalnızca başvurduğunuz kurumun dağıtım görevlilerine, teslim işlemi için gösterilir.
+                Verileriniz üçüncü kişilere satılmaz, reklam amacıyla kullanılmaz ve yurt dışına aktarılmaz. Kurumlarla paylaşılan raporlar
+                kimlik bilgisi içermez.
+            </p>
+
+            <h2>6. Saklama süresi</h2>
+            <p>
+                Hesabınızda belirlenen süre boyunca hiçbir işlem yapılmazsa hesabınız otomatik olarak anonimleştirilir. Hesabınızı istediğiniz
+                zaman <em>Hesabım</em> sayfasından silebilirsiniz; bu durumda ad ve telefon bilginiz kalıcı olarak silinir, geçmiş başvurular
+                yalnızca kimliksiz istatistik olarak kalır.
+            </p>
+
+            <h2>7. Haklarınız</h2>
+            <p>KVKK m.11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini isteme, işlemeye itiraz etme ve
+                zarara uğramanız hâlinde giderilmesini talep etme haklarına sahipsiniz. Taleplerinizi kurum görevlisi aracılığıyla veya
+                <a asp-controller="Home" asp-action="Feedback">geri bildirim formu</a> üzerinden iletebilirsiniz.</p>
+
+            <h2>8. Açık rızanın geri alınması</h2>
+            <p>Açık rızanızı dilediğiniz an hesabınızı silerek geri alabilirsiniz. Bu durumda yeni yemek başvurusu yapamazsınız.</p>
+        </div>
+    </div>
+</div>

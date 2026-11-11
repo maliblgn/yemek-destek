@@ -1,0 +1,58 @@
+@model PagedList<DayListItem>
+@{
+    ViewData["Title"] = "Dağıtım Günleri";
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Dağıtım Günleri</h1>
+        <p class="yd-page-sub">Kurumunuzun açtığı tüm dağıtımlar</p>
+    </div>
+    <a class="btn btn-yellow" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Dağıtım Aç</a>
+</div>
+
+@if (!(bool)ViewBag.HasToday)
+{
+    <div class="yd-note warn mb-3">
+        <div class="yd-note-title">Bugün için dağıtım açılmadı</div>
+        Artan porsiyon sayısı belli olduğunda <a asp-action="Create">bugünün dağıtımını açın</a>; başvurular girdiğiniz saatlerde alınır.
+    </div>
+}
+
+<div class="yd-card">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="yd-empty">
+            <div class="yd-empty-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></div>
+            <div class="yd-empty-title">Henüz dağıtım yok</div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="yd-table">
+                <thead><tr><th>Tarih</th><th>Durum</th><th class="text-end">Kontenjan</th><th class="text-end">Başvuru</th><th class="text-end">Teslim</th><th class="text-end">Bekleme</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@d.Date.ToString("dd.MM.yyyy dddd")</td>
+                            <td><span class="yd-pill @Display.Badge(d.Phase)">@Display.Phase(d.Phase)</span></td>
+                            <td class="text-end">@d.Capacity</td>
+                            <td class="text-end">@d.Applications</td>
+                            <td class="text-end">@d.Delivered</td>
+                            <td class="text-end">@d.Waitlisted</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-soft" asp-action="Details" asp-route-id="@d.Id">Aç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@if (Model.TotalPages > 1)
+{
+    <nav class="d-flex justify-content-end gap-2 mt-3" aria-label="Sayfalar">
+        <a class="btn btn-sm btn-outline-soft @(Model.HasPrevious ? "" : "disabled")" asp-route-page="@(Model.Page - 1)">Daha yeni</a>
+        <a class="btn btn-sm btn-outline-soft @(Model.HasNext ? "" : "disabled")" asp-route-page="@(Model.Page + 1)">Daha eski</a>
+    </nav>
+}

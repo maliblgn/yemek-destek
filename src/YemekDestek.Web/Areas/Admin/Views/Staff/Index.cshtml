@@ -1,0 +1,60 @@
+@model IReadOnlyList<StaffListItem>
+@{
+    ViewData["Title"] = "Personel Yönetimi";
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Personel Yönetimi</h1>
+        <p class="yd-page-sub">Kurumlarda dağıtımı yöneten görevli hesapları</p>
+    </div>
+    <a class="btn btn-yellow" asp-action="Create" asp-route-institutionId="@ViewBag.InstitutionId"><i class="bi bi-plus-lg" aria-hidden="true"></i> Görevli Ekle</a>
+</div>
+
+<form method="get" class="d-flex gap-2 mb-3 no-print" style="max-width:420px">
+    <label for="institutionId" class="visually-hidden">Kuruma göre filtrele</label>
+    <select id="institutionId" name="institutionId" class="form-select" data-autosubmit asp-items="ViewBag.Institutions">
+        <option value="">Tüm kurumlar</option>
+    </select>
+    <noscript><button class="btn btn-outline-soft" type="submit">Filtrele</button></noscript>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="yd-card yd-empty">
+        <div class="yd-empty-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></div>
+        <div class="yd-empty-title">Görevli bulunamadı</div>
+        <p class="yd-empty-text">Her kurumda dağıtımı açacak ve teslim yapacak en az bir görevli olmalıdır.</p>
+    </div>
+}
+else
+{
+    <div class="yd-card">
+        <div class="table-responsive">
+            <table class="yd-table">
+                <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Kurum</th><th>Son giriş</th><th>Durum</th><th><span class="visually-hidden">İşlemler</span></th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@s.FullName</td>
+                            <td>@PhoneNumber.Format(s.Phone)</td>
+                            <td>@(s.Institution ?? "-")</td>
+                            <td>@(s.LastLoginAt is DateTime d ? TurkeyTime.FormatDateTime(d) : "Hiç giriş yapmadı")</td>
+                            <td><span class="yd-pill @(s.IsSuspended ? "badge-soft-red" : "badge-soft-green")">@(s.IsSuspended ? "Askıda" : "Aktif")</span></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-soft" asp-action="Edit" asp-route-id="@s.Id">Düzenle</a>
+                                <form method="post" asp-action="ResetPassword" asp-route-id="@s.Id" class="d-inline" data-confirm="@s.FullName için yeni geçici şifre oluşturulacak ve mevcut şifresi geçersiz olacak. Devam edilsin mi?">
+                                    <button class="btn btn-sm btn-outline-soft" type="submit">Şifre Sıfırla</button>
+                                </form>
+                                <form method="post" asp-action="Suspend" asp-route-id="@s.Id" asp-route-suspend="@(!s.IsSuspended)" class="d-inline"
+                                      data-confirm="@(s.IsSuspended ? $"{s.FullName} yeniden etkinleştirilsin mi?" : $"{s.FullName} askıya alınsın mı? Sisteme giriş yapamaz.")">
+                                    <button class="btn btn-sm @(s.IsSuspended ? "btn-outline-success" : "btn-outline-danger")" type="submit">@(s.IsSuspended ? "Etkinleştir" : "Askıya Al")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

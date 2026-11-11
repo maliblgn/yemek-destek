@@ -1,0 +1,47 @@
+@{
+    var hasSidebar = ViewData["HasSidebar"] as bool? ?? false;
+    var title = ViewData["TopbarTitle"] as string;
+    var homeUrl = User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : User.Identity?.IsAuthenticated == true ? "/panel" : "/";
+}
+<header class="yd-topbar @(hasSidebar ? "has-sidebar" : "")">
+    @if (hasSidebar)
+    {
+        <button type="button" class="yd-icon-btn yd-menu-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Menüyü aç/kapat">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+    }
+    <a class="yd-brand" href="@homeUrl" aria-label="Yemek Destek ana sayfa">
+        <span class="yd-brand-name">Yemek <span>Destek</span></span>
+        <span class="yd-brand-sub">Dağıtım Otomasyonu</span>
+    </a>
+    @if (title is not null)
+    {
+        <div class="yd-topbar-title">@title</div>
+    }
+    <div class="yd-topbar-end">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="yd-user">
+                <div class="yd-user-name">@User.GetFullName()</div>
+                <div class="yd-user-role">@User.RoleLabel()</div>
+            </div>
+            @if (User.IsInRole(Roles.Applicant))
+            {
+                @await Component.InvokeAsync("NotificationBell")
+            }
+            <a class="yd-icon-btn" asp-area="" asp-controller="Account" asp-action="Profile" aria-label="Hesabım" title="Hesabım">
+                <i class="bi bi-person" aria-hidden="true"></i>
+            </a>
+            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout" class="m-0">
+                <button type="submit" class="yd-icon-btn logout" aria-label="Çıkış yap" title="Çıkış yap">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-outline-soft btn-sm" href="/giris">Giriş Yap</a>
+            <a class="btn btn-yellow btn-sm" href="/kayit">Kayıt Ol</a>
+        }
+    </div>
+</header>

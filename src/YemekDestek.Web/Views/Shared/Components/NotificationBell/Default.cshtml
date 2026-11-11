@@ -1,0 +1,9 @@
+@model int
+<a class="yd-icon-btn" asp-area="Applicant" asp-controller="Notifications" asp-action="Index"
+   aria-label="@(Model > 0 ? $"Bildirimler, {Model} okunmamış" : "Bildirimler")" title="Bildirimler">
+    <i class="bi bi-bell" aria-hidden="true"></i>
+    @if (Model > 0)
+    {
+        <span class="dot" aria-hidden="true">@(Model > 9 ? "9+" : Model.ToString())</span>
+    }
+</a>

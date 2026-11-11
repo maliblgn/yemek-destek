@@ -1,0 +1,59 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Hesabım";
+    Layout = User.IsInRole(Roles.Applicant) ? "_ApplicantLayout" : "_PublicLayout";
+}
+<div class="@(User.IsInRole(Roles.Applicant) ? "" : "yd-section")">
+    <div class="yd-page-head">
+        <div>
+            <h1 class="yd-page-title">Hesabım</h1>
+            <p class="yd-page-sub">Hesap bilgileriniz ve gizlilik tercihleriniz</p>
+        </div>
+        <a class="btn btn-outline-soft" href="@(User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : "/panel")">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Panele dön
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="yd-card h-100">
+                <div class="yd-card-head"><h2 class="yd-card-title">Bilgilerim</h2></div>
+                <div class="yd-card-body">
+                    <dl class="row mb-0 small">
+                        <dt class="col-5 text-muted fw-normal">Ad soyad</dt><dd class="col-7 fw-semibold">@Model.FullName</dd>
+                        <dt class="col-5 text-muted fw-normal">Telefon</dt><dd class="col-7">@Model.Phone</dd>
+                        <dt class="col-5 text-muted fw-normal">Hesap türü</dt><dd class="col-7">@Model.Role</dd>
+                        <dt class="col-5 text-muted fw-normal">Kayıt tarihi</dt><dd class="col-7">@TurkeyTime.FormatDateTime(Model.CreatedAt)</dd>
+                        @if (Model.KvkkConsentAt is DateTime consent)
+                        {
+                            <dt class="col-5 text-muted fw-normal">KVKK onayı</dt>
+                            <dd class="col-7">@TurkeyTime.FormatDateTime(consent) (sürüm @Model.KvkkConsentVersion)</dd>
+                        }
+                    </dl>
+                    <p class="small text-muted mt-3 mb-0">Ad veya telefon numaranızı değiştirmek için kurum görevlisine başvurun.</p>
+                    <a class="btn btn-yellow mt-3" asp-action="ChangePassword"><i class="bi bi-key" aria-hidden="true"></i> Şifre Değiştir</a>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.CanDeleteSelf)
+        {
+            <div class="col-lg-6">
+                <div class="yd-card h-100">
+                    <div class="yd-card-head"><h2 class="yd-card-title">Hesabımı sil</h2></div>
+                    <div class="yd-card-body">
+                        <p class="small">
+                            Hesabınızı sildiğinizde adınız, telefon numaranız ve bildirimleriniz kalıcı olarak silinir; açık başvurularınız geri çekilir.
+                            Geçmiş dağıtım sayıları yalnızca kimliğiniz olmadan istatistik olarak kalır. Bu işlem geri alınamaz.
+                        </p>
+                        <form method="post" asp-action="DeleteAccount" data-confirm="Hesabınız ve kişisel verileriniz kalıcı olarak silinecek. Emin misiniz?">
+                            <label for="deletePassword" class="form-label">Onaylamak için şifreniz</label>
+                            <input id="deletePassword" name="Password" type="password" class="form-control mb-3" autocomplete="current-password" required />
+                            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Hesabımı Kalıcı Olarak Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

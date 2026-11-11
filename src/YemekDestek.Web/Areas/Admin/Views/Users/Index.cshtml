@@ -1,0 +1,76 @@
+@model PagedList<UserListItem>
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+    var threshold = (int)ViewBag.NoShowThreshold;
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Kullanıcı Yönetimi</h1>
+        <p class="yd-page-sub">Başvuru sahipleri · toplam @Model.TotalCount kayıt</p>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3 no-print" role="search">
+    <div class="col-sm-6 col-lg-4">
+        <label for="q" class="visually-hidden">Ad veya telefon ile ara</label>
+        <input id="q" name="q" value="@ViewBag.Query" class="form-control" placeholder="Ad soyad veya telefon" />
+    </div>
+    <div class="col-sm-4 col-lg-3">
+        <label for="filter" class="visually-hidden">Durum</label>
+        <select id="filter" name="filter" class="form-select">
+            <option value="">Tüm kullanıcılar</option>
+            <option value="suspended" selected="@(ViewBag.Filter == "suspended")">Askıdakiler</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-navy" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Ara</button></div>
+</form>
+
+<div class="yd-card">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="yd-empty"><div class="yd-empty-title">Kullanıcı bulunamadı</div></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="yd-table">
+                <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Kayıt</th><th class="text-end">Başvuru</th><th class="text-end">Teslim</th><th class="text-end">Gelmedi</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@u.FullName</td>
+                            <td>@PhoneNumber.Format(u.Phone)</td>
+                            <td>@TurkeyTime.FormatDateTime(u.CreatedAt)</td>
+                            <td class="text-end">@u.Applications</td>
+                            <td class="text-end">@u.Delivered</td>
+                            <td class="text-end">
+                                @if (u.NoShow >= threshold)
+                                {
+                                    <span class="yd-pill badge-soft-red" title="Uyarı eşiği aşıldı">@u.NoShow</span>
+                                }
+                                else
+                                {
+                                    @u.NoShow
+                                }
+                            </td>
+                            <td><span class="yd-pill @(u.IsSuspended ? "badge-soft-red" : "badge-soft-green")">@(u.IsSuspended ? "Askıda" : "Aktif")</span></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-soft" asp-action="Details" asp-route-id="@u.Id">Görüntüle</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="d-flex justify-content-between align-items-center mt-3 small" aria-label="Sayfalar">
+        <span class="text-muted">Sayfa @Model.Page / @Model.TotalPages</span>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-soft @(Model.HasPrevious ? "" : "disabled")" asp-route-page="@(Model.Page - 1)" asp-route-q="@ViewBag.Query" asp-route-filter="@ViewBag.Filter">Önceki</a>
+            <a class="btn btn-sm btn-outline-soft @(Model.HasNext ? "" : "disabled")" asp-route-page="@(Model.Page + 1)" asp-route-q="@ViewBag.Query" asp-route-filter="@ViewBag.Filter">Sonraki</a>
+        </div>
+    </nav>
+}

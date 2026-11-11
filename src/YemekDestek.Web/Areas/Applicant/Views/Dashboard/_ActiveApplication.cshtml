@@ -1,0 +1,94 @@
+@model ActiveApplicationViewModel
+@{
+    var app = Model.Application;
+    var day = app.DistributionDay;
+    var inst = day.Institution;
+}
+<section class="yd-card mb-3" aria-labelledby="activeTitle">
+    <div class="yd-card-head">
+        <div>
+            <h2 class="yd-card-title" id="activeTitle">Aktif Başvurum</h2>
+            <div class="small-label">@inst.Name · @TurkeyTime.FormatDate(day.Date)</div>
+        </div>
+        <span class="yd-pill @Display.Badge(app.Status)">@Display.Status(app.Status)</span>
+    </div>
+    <div class="yd-card-body">
+        @switch (app.Status)
+        {
+            case ApplicationStatus.Pending:
+                var q = Model.Queue;
+                <div class="row g-4 align-items-center" data-queue-url="@Url.Action("Queue", new { id = app.Id })">
+                    <div class="col-sm-5 text-center">
+                        <div class="small-label">Şu anki sıranız</div>
+                        <div class="yd-queue-number" data-queue-position>@(q?.Position ?? 0)</div>
+                        <div class="small text-muted">@(q?.TotalApplicants ?? 0) başvuru içinde · kontenjan @day.Capacity</div>
+                        <div class="mt-2">
+                            <span data-queue-state class="yd-pill @(q?.WithinCapacity == true ? "badge-soft-green" : "badge-soft-yellow")">
+                                @(q?.WithinCapacity == true ? "Şu an kontenjan içindesiniz" : "Şu an kontenjan dışındasınız")
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-sm-7">
+                        @if (app.HasPriority)
+                        {
+                            <p class="small mb-2"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> Önceki dağıtımda bekleme listesinde kaldığınız için öncelikli sıradasınız.</p>
+                        }
+                        <p class="small mb-2">Başvuru bitiş saati: <strong>@TurkeyTime.FormatTime(day.ApplicationClosesAt)</strong>. Sonuç o saatte kesinleşir ve size bildirilir. Sıranız sayfa açıkken kendiliğinden güncellenir.</p>
+                        <p class="small text-muted mb-3">Teslim: @TurkeyTime.FormatTime(day.PickupStartsAt)–@TurkeyTime.FormatTime(day.PickupEndsAt), @inst.Address</p>
+                        @if (Model.CanWithdraw)
+                        {
+                            <form method="post" asp-action="Withdraw" asp-route-id="@app.Id" data-confirm="Başvurunuz geri çekilecek ve sıranızı kaybedeceksiniz. Emin misiniz?">
+                                <button class="btn btn-sm btn-outline-soft" type="submit">Başvurumu Geri Çek</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+                break;
+
+            case ApplicationStatus.Approved:
+                <div class="row g-4 align-items-center">
+                    <div class="col-sm-5 yd-ticket">
+                        @if (Model.QrSvg is not null)
+                        {
+                            <div class="yd-ticket-qr" role="img" aria-label="Teslim QR kodu">@Html.Raw(Model.QrSvg)</div>
+                        }
+                        <div class="small-label">Teslim kodu</div>
+                        <div class="yd-ticket-code">@app.PickupCode</div>
+                    </div>
+                    <div class="col-sm-7">
+                        <p class="fw-semibold mb-2">Yemeğiniz ayrıldı. Afiyet olsun!</p>
+                        <ul class="list-unstyled small mb-3">
+                            <li class="mb-1"><i class="bi bi-clock me-1" aria-hidden="true"></i> Teslim saati: <strong>@TurkeyTime.FormatTime(day.PickupStartsAt)–@TurkeyTime.FormatTime(day.PickupEndsAt)</strong></li>
+                            <li class="mb-1"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i> @inst.Name, @inst.Address, @inst.District</li>
+                            @if (day.MenuNote is not null) { <li class="mb-1"><i class="bi bi-egg-fried me-1" aria-hidden="true"></i> @day.MenuNote</li> }
+                            <li><i class="bi bi-list-ol me-1" aria-hidden="true"></i> Sıranız: @app.QueuePosition</li>
+                        </ul>
+                        <p class="small text-muted">QR kodu veya teslim kodunu görevliye gösterin. Kodu başkasıyla paylaşmayın.</p>
+                        @if (Model.CanWithdraw)
+                        {
+                            <form method="post" asp-action="Withdraw" asp-route-id="@app.Id" data-confirm="Yemeğinizi almayacağınızı bildirmek istiyor musunuz? Porsiyon bekleme listesindeki birine verilebilir.">
+                                <button class="btn btn-sm btn-outline-soft" type="submit">Gelemeyeceğim</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+                break;
+
+            case ApplicationStatus.Waitlisted:
+                <div class="yd-note warn">
+                    <div class="yd-note-title">Kontenjan doldu, bekleme listesindesiniz</div>
+                    Bekleme sıranız: <strong>@((app.QueuePosition ?? 0) - day.Capacity)</strong>. Onaylanan kişiler gelmezse teslim saatinde
+                    (@TurkeyTime.FormatTime(day.PickupStartsAt)–@TurkeyTime.FormatTime(day.PickupEndsAt)) kurumda sırayla yemek verilebilir.
+                    Bu kurumun bir sonraki dağıtımına başvurursanız <strong>öncelikli sıraya</strong> alınırsınız.
+                </div>
+                break;
+
+            case ApplicationStatus.Delivered:
+                <div class="yd-note success">
+                    <div class="yd-note-title">Yemeğinizi teslim aldınız</div>
+                    @TurkeyTime.FormatTime(app.DeliveredAt!.Value) saatinde teslim edildi. Afiyet olsun!
+                </div>
+                break;
+        }
+    </div>
+</section>

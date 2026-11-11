@@ -1,0 +1,33 @@
+@model FeedbackViewModel
+@{
+    ViewData["Title"] = "Geri Bildirim";
+    if (User.IsInRole(Roles.Applicant)) Layout = "_ApplicantLayout";
+}
+<div class="@(User.IsInRole(Roles.Applicant) ? "" : "yd-section")">
+    <div class="yd-card" style="max-width:640px">
+        <div class="yd-card-head"><h1 class="yd-card-title">Görüş ve Önerileriniz</h1></div>
+        <div class="yd-card-body">
+            <p class="small text-muted">Sistemi kullanırken yaşadığınız sorunları ve önerilerinizi yazın. Kişisel bilgi (TC kimlik no, adres vb.) paylaşmayın.</p>
+            <form method="post" asp-action="Feedback" novalidate>
+                <fieldset class="mb-3">
+                    <legend class="form-label">Sistemden ne kadar memnunsunuz?</legend>
+                    <div class="d-flex gap-2 flex-wrap">
+                        @for (var r = 1; r <= 5; r++)
+                        {
+                            <input type="radio" class="btn-check" name="Rating" id="rating@(r)" value="@r" @(Model.Rating == r ? "checked" : "") />
+                            <label class="btn btn-outline-soft" for="rating@(r)">@r @(r == 1 ? "· Hiç" : r == 5 ? "· Çok" : "")</label>
+                        }
+                    </div>
+                    <span asp-validation-for="Rating"></span>
+                </fieldset>
+                <div class="mb-3">
+                    <label asp-for="Message" class="form-label"></label>
+                    <textarea asp-for="Message" class="form-control" rows="5" maxlength="1000"></textarea>
+                    <span asp-validation-for="Message"></span>
+                </div>
+                <button type="submit" class="btn btn-yellow">Gönder</button>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

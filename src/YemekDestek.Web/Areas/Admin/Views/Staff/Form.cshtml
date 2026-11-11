@@ -1,0 +1,54 @@
+@model StaffFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Görevli Ekle" : "Görevliyi Düzenle";
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">@ViewData["Title"]</h1>
+        <p class="yd-page-sub">@(isNew ? "Görevliye ilk girişte değiştirmesi gereken geçici bir şifre verilir." : "Kurum değişikliği görevlinin açık oturumlarını kapatır.")</p>
+    </div>
+    <a class="btn btn-outline-soft" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Personel</a>
+</div>
+
+<div class="yd-card" style="max-width:640px">
+    <div class="yd-card-body">
+        <form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" autocomplete="off" />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                @if (isNew)
+                {
+                    <div class="input-group">
+                        <span class="input-group-text">+90</span>
+                        <input asp-for="Phone" class="form-control" type="tel" inputmode="numeric" placeholder="5XX XXX XX XX" data-phone autocomplete="off" />
+                    </div>
+                    <span asp-validation-for="Phone"></span>
+                    <div class="form-text">Görevli bu numarayla giriş yapar.</div>
+                }
+                else
+                {
+                    <input class="form-control" value="@ViewBag.Phone" disabled />
+                    <div class="form-text">Giriş numarası değiştirilemez; gerekirse yeni görevli hesabı açın.</div>
+                }
+            </div>
+            <div class="mb-4">
+                <label asp-for="InstitutionId" class="form-label"></label>
+                <select asp-for="InstitutionId" asp-items="ViewBag.Institutions" class="form-select">
+                    <option value="0">Kurum seçin</option>
+                </select>
+                <span asp-validation-for="InstitutionId"></span>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-soft" asp-action="Index">Vazgeç</a>
+                <button type="submit" class="btn btn-yellow px-4">@(isNew ? "Görevliyi Oluştur" : "Kaydet")</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

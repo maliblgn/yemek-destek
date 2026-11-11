@@ -1,0 +1,39 @@
+@model PagedList<Feedback>
+@{
+    ViewData["Title"] = "Geri Bildirimler";
+    var avg = (double)ViewBag.Average;
+}
+<div class="yd-page-head">
+    <div>
+        <h1 class="yd-page-title">Geri Bildirimler</h1>
+        <p class="yd-page-sub">@Model.TotalCount görüş · ortalama memnuniyet @avg.ToString("0.0") / 5</p>
+    </div>
+</div>
+<div class="yd-card">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="yd-empty"><div class="yd-empty-title">Henüz geri bildirim yok</div><p class="yd-empty-text">Kullanıcılar sayfa altındaki "Geri Bildirim" bağlantısından görüş gönderebilir.</p></div>
+    }
+    else
+    {
+        <div class="yd-card-body">
+            @foreach (var f in Model.Items)
+            {
+                <div class="yd-notif">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="yd-pill @(f.Rating >= 4 ? "badge-soft-green" : f.Rating == 3 ? "badge-soft-yellow" : "badge-soft-red")">@f.Rating / 5</span>
+                        <span class="small text-muted">@TurkeyTime.FormatDateTime(f.CreatedAt) · @(f.UserId is null ? "Anonim" : "Üye")</span>
+                    </div>
+                    <div class="small mt-2" style="white-space:pre-line">@f.Message</div>
+                </div>
+            }
+        </div>
+    }
+</div>
+@if (Model.TotalPages > 1)
+{
+    <nav class="d-flex justify-content-end gap-2 mt-3" aria-label="Sayfalar">
+        <a class="btn btn-sm btn-outline-soft @(Model.HasPrevious ? "" : "disabled")" asp-route-page="@(Model.Page - 1)">Daha yeni</a>
+        <a class="btn btn-sm btn-outline-soft @(Model.HasNext ? "" : "disabled")" asp-route-page="@(Model.Page + 1)">Daha eski</a>
+    </nav>
+}

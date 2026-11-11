@@ -1,0 +1,85 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Artan yemek, ihtiyaç sahibine";
+}
+<section class="yd-hero">
+    <div class="yd-hero-inner">
+        <div>
+            <span class="yd-pill badge-soft-yellow mb-3">Ücretsiz · Günlük başvuru</span>
+            <h1>Yurt ve yemekhanelerde artan yemek <mark>çöpe değil</mark>, ihtiyaç sahibine.</h1>
+            <p class="lead">
+                Toplu yemek üretilen kurumlarda tüketilmeyen porsiyonlar her gün sınırlı sayıda ücretsiz paket olarak dağıtılır.
+                Başvurunuzu yapın, sıranızı takip edin, onaylanırsanız teslim kodunuzla yemeğinizi alın.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-yellow btn-lg px-4" href="@(User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : "/panel")">Panelime git</a>
+                }
+                else
+                {
+                    <a class="btn btn-yellow btn-lg px-4" href="/kayit">Hemen kayıt ol</a>
+                    <a class="btn btn-outline-soft btn-lg px-4" href="/giris">Giriş yap</a>
+                }
+            </div>
+            <div class="d-flex gap-4 mt-4 small text-muted">
+                <span><strong class="text-dark fs-5">@Model.InstitutionCount</strong> katılımcı kurum</span>
+                <span><strong class="text-dark fs-5">@Model.TotalDelivered.ToString("N0")</strong> paket teslim edildi</span>
+            </div>
+        </div>
+        <div class="yd-steps" aria-label="Nasıl çalışır">
+            <div class="yd-step"><div><strong>Başvurun</strong><span>Kurum günün dağıtımını açtığında, başvuru saatleri içinde tek tıkla başvurun.</span></div></div>
+            <div class="yd-step"><div><strong>Sıranızı izleyin</strong><span>Başvuru sırası esas alınır. Kontenjan dolarsa bir sonraki dağıtımda öncelikli sıraya alınırsınız.</span></div></div>
+            <div class="yd-step"><div><strong>Kodunuzla teslim alın</strong><span>Onaylanırsanız QR kodunuzu veya 6 haneli teslim kodunuzu görevliye gösterin.</span></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="yd-section" aria-labelledby="todayTitle">
+    <h2 class="yd-section-title" id="todayTitle">Bugünkü dağıtımlar</h2>
+    <p class="text-muted small mb-3">@TurkeyTime.FormatDate(Model.Today)</p>
+
+    @if (Model.Institutions.Count == 0)
+    {
+        <div class="yd-card yd-empty">
+            <div class="yd-empty-title">Henüz katılımcı kurum yok</div>
+            <p class="yd-empty-text">Kurumlar sisteme eklendiğinde dağıtımlar burada görünecek.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var i in Model.Institutions)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="yd-card h-100">
+                        <div class="yd-card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="fw-bold">@i.Name</div>
+                                    <div class="small-label">@Display.Type(i.Type) · @i.District / @i.City</div>
+                                </div>
+                                @if (i.Phase is DistributionPhase phase)
+                                {
+                                    <span class="yd-pill @Display.Badge(phase)">@Display.Phase(phase)</span>
+                                }
+                                else
+                                {
+                                    <span class="yd-pill badge-soft-gray">Bugün dağıtım yok</span>
+                                }
+                            </div>
+                            @if (i.Today is DistributionDay d)
+                            {
+                                <div class="yd-offer-meta mt-3 mb-0">
+                                    <span><i class="bi bi-box-seam" aria-hidden="true"></i> @d.Capacity paket</span>
+                                    <span><i class="bi bi-pencil-square" aria-hidden="true"></i> Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</span>
+                                    <span><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
