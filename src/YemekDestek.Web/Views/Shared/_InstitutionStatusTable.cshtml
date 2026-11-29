@@ -20,13 +20,20 @@
                         var pct = d.Capacity == 0 ? 0 : Math.Min(100, r.Delivered * 100 / d.Capacity);
                         <td><span class="yd-pill @Display.Badge(r.Phase!.Value)">@Display.Phase(r.Phase.Value)</span></td>
                         <td class="small text-nowrap">B: @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)<br />T: @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</td>
-                        <td class="text-end">@d.Capacity</td>
+                        <td class="text-end">@Display.Capacity(d.Capacity)</td>
                         <td class="text-end">@r.Applications</td>
                         <td>
+                            @if (d.Capacity == 0)
+                            {
+                                <span class="small text-muted">Porsiyon bekleniyor</span>
+                            }
+                            else
+                            {
                             <div class="d-flex align-items-center gap-2">
                                 <div class="yd-progress flex-grow-1" role="progressbar" aria-valuenow="@r.Delivered" aria-valuemin="0" aria-valuemax="@d.Capacity" aria-label="Teslim ilerlemesi"><span style="width:@(pct)%"></span></div>
                                 <span class="small text-nowrap">@r.Delivered/@d.Capacity</span>
                             </div>
+                            }
                         </td>
                         <td class="text-end">@r.Waitlisted</td>
                     }

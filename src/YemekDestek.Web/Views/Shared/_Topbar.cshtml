@@ -2,8 +2,9 @@
     var hasSidebar = ViewData["HasSidebar"] as bool? ?? false;
     var title = ViewData["TopbarTitle"] as string;
     var homeUrl = User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : User.Identity?.IsAuthenticated == true ? "/panel" : "/";
+    var path = Context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() ?? "";
 }
-<header class="yd-topbar @(hasSidebar ? "has-sidebar" : "")">
+<header class="yd-topbar @(hasSidebar ? "has-sidebar" : "has-public-nav")">
     @if (hasSidebar)
     {
         <button type="button" class="yd-icon-btn yd-menu-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Menüyü aç/kapat">
@@ -11,14 +12,32 @@
         </button>
     }
     <a class="yd-brand" href="@homeUrl" aria-label="Yemek Destek ana sayfa">
-        <span class="yd-brand-name">Yemek <span>Destek</span></span>
-        <span class="yd-brand-sub">Dağıtım Otomasyonu</span>
+        <img class="yd-brand-mark" src="~/images/yemek-destek-mark.svg" asp-append-version="true" width="42" height="42" alt="" />
+        <span class="yd-brand-copy">
+            <span class="yd-brand-name">Yemek<span>Destek</span><span class="yd-brand-dot" aria-hidden="true">.</span></span>
+            <span class="yd-brand-sub">Bir tabak, bir destek.</span>
+        </span>
     </a>
     @if (title is not null)
     {
         <div class="yd-topbar-title">@title</div>
     }
+    @if (!hasSidebar)
+    {
+        <nav id="public-navigation" class="yd-public-nav" aria-label="Ana menü">
+            <a href="/" class="@(path == "" ? "active" : "")" aria-current="@(path == "" ? "page" : null)">Ana sayfa</a>
+            <a href="/nasil-isler" class="@(path == "/nasil-isler" ? "active" : "")" aria-current="@(path == "/nasil-isler" ? "page" : null)">Nasıl İşler?</a>
+            <a href="/kurum-basvurusu" class="@(path.StartsWith("/kurum-basvurusu") ? "active" : "")" aria-current="@(path.StartsWith("/kurum-basvurusu") ? "page" : null)">Kurumunuzu tanıtın <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="yd-mobile-login" href="/giris"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Giriş Yap</a>
+            }
+        </nav>
+    }
     <div class="yd-topbar-end">
+        <button type="button" class="yd-theme-toggle" data-theme-toggle aria-label="Koyu temaya geç" aria-pressed="false" title="Koyu temaya geç">
+            <i class="bi bi-moon" aria-hidden="true"></i>
+        </button>
         @if (User.Identity?.IsAuthenticated == true)
         {
             <div class="yd-user">
@@ -40,8 +59,14 @@
         }
         else
         {
-            <a class="btn btn-outline-soft btn-sm" href="/giris">Giriş Yap</a>
-            <a class="btn btn-yellow btn-sm" href="/kayit">Kayıt Ol</a>
+            <a class="btn yd-header-login" href="/giris"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>Giriş Yap</span></a>
+            <a class="btn yd-header-register" href="/kayit"><span>Kayıt Ol</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
         }
     </div>
+    @if (!hasSidebar)
+    {
+        <button type="button" class="yd-public-menu-toggle" data-public-menu-toggle aria-expanded="false" aria-controls="public-navigation" aria-label="Menüyü aç">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+    }
 </header>

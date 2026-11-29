@@ -24,8 +24,9 @@ services:
       ConnectionStrings__Default: "Server=db;Database=YemekDestek;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True"
       BootstrapAdmin__Phone: ${ADMIN_PHONE:-}
       BootstrapAdmin__Password: ${ADMIN_PASSWORD:-}
+      ReverseProxy__KnownProxies__0: ${TRUSTED_PROXY_IP:-}
     ports:
-      - "${WEB_PORT:-8080}:8080"
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8080}:8080"
     volumes:
       - keys:/keys
     restart: unless-stopped

@@ -8,6 +8,7 @@ namespace YemekDestek.Web.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Institution> Institutions => Set<Institution>();
+    public DbSet<InstitutionRequest> InstitutionRequests => Set<InstitutionRequest>();
     public DbSet<DistributionDay> DistributionDays => Set<DistributionDay>();
     public DbSet<MealApplication> MealApplications => Set<MealApplication>();
     public DbSet<PriorityPass> PriorityPasses => Set<PriorityPass>();
@@ -30,6 +31,24 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
+
+        b.Entity<InstitutionRequest>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            e.Property(x => x.NormalizedName).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Address).HasMaxLength(300).IsRequired();
+            e.Property(x => x.City).HasMaxLength(80).IsRequired();
+            e.Property(x => x.District).HasMaxLength(80).IsRequired();
+            e.Property(x => x.ContactName).HasMaxLength(100).IsRequired();
+            e.Property(x => x.ContactPhone).HasMaxLength(20).IsRequired();
+            e.Property(x => x.ContactEmail).HasMaxLength(254);
+            e.Property(x => x.Note).HasMaxLength(1000);
+            e.Property(x => x.ConsentVersion).HasMaxLength(20).IsRequired();
+            e.Property(x => x.ReviewNote).HasMaxLength(500);
+            e.HasIndex(x => x.NormalizedName).IsUnique().HasFilter("[Status] = 1");
+            e.HasIndex(x => new { x.Status, x.CreatedAt });
+            e.HasOne(x => x.Institution).WithMany().HasForeignKey(x => x.InstitutionId).OnDelete(DeleteBehavior.Restrict);
+        });
 
         b.Entity<ApplicationUser>(e =>
         {

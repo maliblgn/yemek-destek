@@ -317,4 +317,15 @@ public class DistributionTests
         Assert.True(await Create(new(17, 0), new(18, 0), new(18, 0), new(20, 0)));
         Assert.False(await Create(new(17, 0), new(18, 0), new(19, 0), new(20, 0)));            // duplicate date
     }
-}
+    [Fact]
+    public async Task Early_close_allocates_once_and_rejects_repeated_close()
+    {
+        using var w = new TestWorld();
+        var inst = w.AddInstitution();
+        var day = await w.OpenDayAsync(inst, Day1, 1);
+        var id = await w.ApplyAsync(w.AddUser("Early"), day);
+        Assert.True((await w.Distribution.CloseEarlyAsync(day, inst.Id)).Succeeded);
+        Assert.Equal(ApplicationStatus.Approved, w.Reload(id).Status);
+        Assert.False((await w.Distribution.CloseEarlyAsync(day, inst.Id)).Succeeded);
+    }}
+

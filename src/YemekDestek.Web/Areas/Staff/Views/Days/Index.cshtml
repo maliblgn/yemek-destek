@@ -37,7 +37,7 @@
                         <tr>
                             <td class="fw-semibold">@d.Date.ToString("dd.MM.yyyy dddd")</td>
                             <td><span class="yd-pill @Display.Badge(d.Phase)">@Display.Phase(d.Phase)</span></td>
-                            <td class="text-end">@d.Capacity</td>
+                            <td class="text-end">@Display.Capacity(d.Capacity)</td>
                             <td class="text-end">@d.Applications</td>
                             <td class="text-end">@d.Delivered</td>
                             <td class="text-end">@d.Waitlisted</td>

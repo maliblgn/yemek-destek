@@ -1,0 +1,39 @@
+@model InstitutionRequestViewModel
+@{
+    ViewData["Title"] = "Kurum Başvurusu";
+    var types = Enum.GetValues<InstitutionType>().Select(t => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(Display.Type(t), t.ToString()));
+}
+<section class="yd-section yd-institution-request">
+    <div class="yd-request-intro">
+        <span class="yd-pill badge-soft-green mb-3"><i class="bi bi-building-heart" aria-hidden="true"></i> Kurumlar için</span>
+        <h1>Birlikte daha çok<br /><span>sofraya ulaşalım.</span></h1>
+        <p>Artan yemeklerinizi ihtiyaç sahipleriyle paylaşmak için kurumunuzu Yemek Destek'e dahil edin.</p>
+        <ol class="yd-request-timeline" aria-label="Kurum başvuru süreci">
+            <li><span class="yd-request-number" aria-hidden="true">1</span><div><h2>Başvurunuzu gönderin</h2><p>Kurum ve iletişim bilgilerinizi bize iletin.</p></div></li>
+            <li><span class="yd-request-number" aria-hidden="true">2</span><div><h2>Birlikte değerlendirelim</h2><p>Yönetim ekibi bilgilerinizi inceleyip yetkilinizle iletişime geçsin.</p></div></li>
+            <li><span class="yd-request-number" aria-hidden="true">3</span><div><h2>Paylaşmaya başlayın</h2><p>Onay sonrası görevli hesabınızla günlük dağıtım açın.</p></div></li>
+        </ol>
+        <p class="yd-request-personal">Yemek almak mı istiyorsunuz? <a href="/kayit">Bireysel kayıt oluşturun.</a></p>
+    </div>
+    <div class="yd-card">
+        <div class="yd-card-head"><div><h2 class="yd-card-title">Kurum başvuru formu</h2><p class="small text-muted mb-0 mt-1">Başvurmak için kullanıcı hesabı gerekmiyor.</p></div></div>
+        <div class="yd-card-body">
+            <form method="post" asp-controller="InstitutionRequests" asp-action="Index" class="row g-3">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="col-md-8"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" autocomplete="organization" maxlength="150" /><span asp-validation-for="Name"></span></div>
+                <div class="col-md-4"><label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="types" class="form-select"></select><span asp-validation-for="Type"></span></div>
+                <div class="col-md-6"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" autocomplete="address-level1" /><span asp-validation-for="City"></span></div>
+                <div class="col-md-6"><label asp-for="District" class="form-label"></label><input asp-for="District" class="form-control" autocomplete="address-level2" /><span asp-validation-for="District"></span></div>
+                <div class="col-12"><label asp-for="Address" class="form-label"></label><textarea asp-for="Address" class="form-control" rows="2" autocomplete="street-address" maxlength="300"></textarea><span asp-validation-for="Address"></span></div>
+                <div class="col-12"><hr class="my-1" /><h3 class="h6 mt-3 mb-0">Yetkili iletişim bilgileri</h3></div>
+                <div class="col-md-6"><label asp-for="ContactName" class="form-label"></label><input asp-for="ContactName" class="form-control" autocomplete="name" /><span asp-validation-for="ContactName"></span></div>
+                <div class="col-md-6"><label asp-for="ContactPhone" class="form-label"></label><input asp-for="ContactPhone" class="form-control" type="tel" inputmode="numeric" data-phone placeholder="5XX XXX XX XX" autocomplete="tel-national" /><span asp-validation-for="ContactPhone"></span></div>
+                <div class="col-12"><label asp-for="ContactEmail" class="form-label"></label><input asp-for="ContactEmail" class="form-control" type="email" autocomplete="email" /><span asp-validation-for="ContactEmail"></span></div>
+                <div class="col-12"><label asp-for="Note" class="form-label"></label><textarea asp-for="Note" class="form-control" rows="3" maxlength="1000" placeholder="Örneğin yemek hizmeti verdiğiniz günler"></textarea><span asp-validation-for="Note"></span></div>
+                <div class="col-12"><div class="form-check"><input asp-for="Consent" class="form-check-input" /><label asp-for="Consent" class="form-check-label small"><a href="/kvkk" target="_blank" rel="noopener">Aydınlatma metnini</a> okudum; bilgilerimin kurum başvurusunun değerlendirilmesi ve iletişim kurulması için işlenmesini kabul ediyorum.</label></div><span asp-validation-for="Consent"></span></div>
+                <div class="col-12"><button class="btn btn-yellow w-100 py-3" type="submit"><i class="bi bi-send me-2" aria-hidden="true"></i> Kurum Başvurusunu Gönder</button><p class="small text-muted mb-0 mt-2">Başvurunuz incelemeye alınır. Onay verilmeden kurum veya görevli hesabı açılmaz.</p></div>
+            </form>
+        </div>
+    </div>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

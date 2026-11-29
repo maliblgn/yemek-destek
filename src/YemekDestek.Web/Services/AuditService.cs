@@ -52,6 +52,7 @@ public static class AuditActions
     public const string DayCompleted = "distribution.completed";
     public const string ApplicationByStaff = "application.created_by_staff";
     public const string Delivered = "application.delivered";
+    public const string WaitlistSkipped = "application.waitlist_skipped";
     public const string AnnouncementSaved = "announcement.saved";
     public const string AnnouncementDeleted = "announcement.deleted";
     public const string SettingsUpdated = "settings.updated";

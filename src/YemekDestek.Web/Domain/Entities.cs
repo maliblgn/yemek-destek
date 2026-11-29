@@ -2,6 +2,31 @@ using Microsoft.AspNetCore.Identity;
 
 namespace YemekDestek.Web.Domain;
 
+public enum InstitutionRequestStatus { Pending = 1, Approved = 2, Rejected = 3 }
+
+public class InstitutionRequest
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string NormalizedName { get; set; } = string.Empty;
+    public InstitutionType Type { get; set; }
+    public string Address { get; set; } = string.Empty;
+    public string City { get; set; } = string.Empty;
+    public string District { get; set; } = string.Empty;
+    public string ContactName { get; set; } = string.Empty;
+    public string ContactPhone { get; set; } = string.Empty;
+    public string? ContactEmail { get; set; }
+    public string? Note { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string ConsentVersion { get; set; } = string.Empty;
+    public InstitutionRequestStatus Status { get; set; } = InstitutionRequestStatus.Pending;
+    public DateTime? ReviewedAt { get; set; }
+    public string? ReviewedById { get; set; }
+    public string? ReviewNote { get; set; }
+    public int? InstitutionId { get; set; }
+    public Institution? Institution { get; set; }
+}
+
 public class ApplicationUser : IdentityUser
 {
     public string FullName { get; set; } = string.Empty;
@@ -55,6 +80,7 @@ public class DistributionDay
 
     /// <summary>Local (Europe/Istanbul) calendar date of the distribution.</summary>
     public DateOnly Date { get; set; }
+    // Zero means the institution is collecting preliminary applications; no meals are allocated yet.
     public int Capacity { get; set; }
 
     // All instants are stored in UTC.

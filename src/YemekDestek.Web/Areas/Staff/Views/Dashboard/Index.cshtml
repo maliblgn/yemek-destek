@@ -41,7 +41,7 @@
             }
             else
             {
-                <div class="yd-stat-value">@day.Capacity <span class="fs-6 fw-normal">paket</span></div>
+                <div class="yd-stat-value">@Display.Capacity(day.Capacity) <span class="fs-6 fw-normal">paket</span></div>
                 <div class="mt-2"><span class="yd-pill @Display.Badge(s!.Phase!.Value)">@Display.Phase(s.Phase.Value)</span></div>
             }
         </div>
@@ -95,7 +95,7 @@
                     {
                         <a class="d-flex justify-content-between align-items-center py-2 border-bottom text-decoration-none text-reset" asp-controller="Days" asp-action="Details" asp-route-id="@d.Id">
                             <span>@d.Date.ToString("d MMMM dddd")</span>
-                            <span class="small text-muted">@d.Capacity paket</span>
+                            <span class="small text-muted">@Display.Capacity(d.Capacity) paket</span>
                         </a>
                     }
                 }

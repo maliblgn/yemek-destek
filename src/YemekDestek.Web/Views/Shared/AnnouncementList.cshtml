@@ -1,5 +1,7 @@
 @model IReadOnlyList<Announcement>
 @{
+    Layout = "_PanelLayout";
+    ViewData["TopbarTitle"] = User.IsInRole(Roles.Admin) ? "Yönetim Paneli" : "Kurum Paneli";
     ViewData["Title"] = "Duyurular";
     var isAdmin = User.IsInRole(Roles.Admin);
     var now = DateTime.UtcNow;
@@ -54,3 +56,4 @@
         </div>
     }
 </div>
+

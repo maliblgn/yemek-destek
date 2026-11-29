@@ -10,7 +10,7 @@
             @if (Model.Today is DistributionDay d)
             {
                 <span class="yd-pill @Display.Badge(Model.Phase!.Value)">@Display.Phase(Model.Phase.Value)</span>
-                <span class="ms-1">Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt) · @Model.Delivered / @Model.Approved teslim edildi · kontenjan @d.Capacity</span>
+                <span class="ms-1">Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt) · @Model.Delivered / @Model.Approved teslim edildi · kontenjan @Display.Capacity(d.Capacity)</span>
             }
             else
             {
@@ -83,6 +83,23 @@
                     </form>
                 }
                 <a class="btn btn-outline-soft w-100 mt-2" asp-action="Index">Yeni sorgu</a>
+                @if (c.Status == ApplicationStatus.Waitlisted && Model.Phase == DistributionPhase.Pickup)
+                {
+                    <details class="mt-3">
+                        <summary>Gelmedi veya beklemekten vazgeçti</summary>
+                        <form method="post" asp-action="SkipWaitlisted" asp-route-id="@c.ApplicationId" class="mt-2"
+                              data-confirm="Kişi bugünkü bekleme sırasından çıkarılacak. Devam edilsin mi?">
+                            <label for="skipReason" class="form-label">Gerekçe (kişisel bilgi yazmayın)</label>
+                            <select id="skipReason" name="reason" class="form-select mb-2" required>
+                                <option value="">Gerekçe seçin</option>
+                                <option value="Çağrıldığında gelmedi">Çağrıldığında gelmedi</option>
+                                <option value="Beklemekten vazgeçti">Beklemekten vazgeçti</option>
+                            </select>
+                            <p class="small text-muted">Bugünkü başvuru geri çekilir. Sonraki dağıtım önceliği korunur.</p>
+                            <button type="submit" class="btn btn-outline-danger">Bekleme Sırasından Çıkar</button>
+                        </form>
+                    </details>
+                }
             </div>
         }
         else

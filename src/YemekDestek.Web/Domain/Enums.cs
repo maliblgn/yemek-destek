@@ -26,7 +26,8 @@ public enum DistributionPhase
     Allocated,
     Pickup,
     Completed,
-    Cancelled
+    Cancelled,
+    AwaitingCapacity
 }
 
 public enum ApplicationStatus

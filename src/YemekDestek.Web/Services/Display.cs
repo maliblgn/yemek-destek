@@ -5,6 +5,7 @@ namespace YemekDestek.Web.Services;
 /// <summary>Turkish labels and badge styles for enums, shared by views and exports.</summary>
 public static class Display
 {
+    public static string Capacity(int capacity) => capacity > 0 ? capacity.ToString() : "Belirleniyor";
     public static string Status(ApplicationStatus s) => s switch
     {
         ApplicationStatus.Pending => "Sırada",
@@ -41,6 +42,7 @@ public static class Display
         DistributionPhase.Upcoming => "Başvuru bekleniyor",
         DistributionPhase.Accepting => "Başvuruya açık",
         DistributionPhase.AwaitingAllocation => "Sıralanıyor",
+        DistributionPhase.AwaitingCapacity => "Porsiyon bilgisi bekleniyor",
         DistributionPhase.Allocated => "Sıralandı, teslim bekleniyor",
         DistributionPhase.Pickup => "Teslim sürüyor",
         DistributionPhase.Completed => "Tamamlandı",

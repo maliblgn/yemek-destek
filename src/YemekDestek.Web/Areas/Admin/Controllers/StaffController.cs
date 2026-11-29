@@ -32,10 +32,17 @@ public class StaffController(AppDbContext db, UserManager<ApplicationUser> users
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create(int? institutionId)
+    public async Task<IActionResult> Create(int? institutionId, int? requestId)
     {
         ViewBag.Institutions = await InstitutionOptionsAsync(institutionId);
-        return View("Form", new StaffFormViewModel { InstitutionId = institutionId ?? 0 });
+        var model = new StaffFormViewModel { InstitutionId = institutionId ?? 0 };
+        if (requestId.HasValue)
+        {
+            var request = await db.InstitutionRequests.AsNoTracking().SingleOrDefaultAsync(r => r.Id == requestId
+                && r.InstitutionId == institutionId && r.Status == InstitutionRequestStatus.Approved);
+            if (request is not null) { model.FullName = request.ContactName; model.Phone = request.ContactPhone[3..]; }
+        }
+        return View("Form", model);
     }
 
     [HttpPost]

@@ -7,7 +7,7 @@ namespace YemekDestek.Web.Services;
 
 public record QueueInfo(int Position, int Capacity, int TotalApplicants)
 {
-    public bool WithinCapacity => Position <= Capacity;
+    public bool? WithinCapacity => Capacity > 0 ? Position <= Capacity : null;
 }
 
 /// <summary>Applying for a meal and withdrawing, for applicants themselves and for staff at the counter.</summary>
@@ -21,8 +21,13 @@ public class ApplicationService(AppDbContext db, TimeProvider clock, AuditServic
         if (applicant is null || applicant.AnonymizedAt is not null) return ServiceResult<int>.Fail("Kullanıcı bulunamadı.");
         if (applicant.IsSuspended) return ServiceResult<int>.Fail("Hesabınız askıya alınmış. Lütfen kurum görevlisiyle görüşün.");
 
+        await using var tx = await db.Database.BeginTransactionAsync();
+        // Serialise against allocation and capacity confirmation before validating the window.
+        await db.DistributionDays.Where(d => d.Id == dayId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, d => d.Capacity));
         var day = await db.DistributionDays.Include(d => d.Institution).FirstOrDefaultAsync(d => d.Id == dayId);
         if (day is null || !day.Institution.IsActive) return ServiceResult<int>.Fail("Dağıtım bulunamadı.");
+        await db.Entry(day).ReloadAsync();
         if (DistributionService.GetPhase(day, Now) != DistributionPhase.Accepting)
             return ServiceResult<int>.Fail("Bu dağıtım şu anda başvuruya açık değil.");
 
@@ -33,8 +38,6 @@ public class ApplicationService(AppDbContext db, TimeProvider clock, AuditServic
             .FirstOrDefaultAsync();
         if (existing is not null)
             return ServiceResult<int>.Fail($"Bu gün için {existing} kurumunda zaten aktif bir başvurunuz var. Günde yalnızca bir başvuru yapılabilir.");
-
-        await using var tx = await db.Database.BeginTransactionAsync();
 
         var pass = await db.PriorityPasses
             .Where(p => p.ApplicantId == applicantId && p.InstitutionId == day.InstitutionId
@@ -76,9 +79,20 @@ public class ApplicationService(AppDbContext db, TimeProvider clock, AuditServic
 
     public async Task<ServiceResult> WithdrawAsync(string applicantId, int applicationId)
     {
+        var dayId = await db.MealApplications
+            .Where(a => a.Id == applicationId && a.ApplicantId == applicantId)
+            .Select(a => (int?)a.DistributionDayId).FirstOrDefaultAsync();
+        if (dayId is null) return ServiceResult.Fail("Başvuru bulunamadı.");
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        // Share the delivery lock so a stale withdrawal cannot undo a completed hand-over.
+        await db.DistributionDays.Where(d => d.Id == dayId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, d => d.Capacity));
         var application = await db.MealApplications.Include(a => a.DistributionDay)
             .FirstOrDefaultAsync(a => a.Id == applicationId && a.ApplicantId == applicantId);
         if (application is null) return ServiceResult.Fail("Başvuru bulunamadı.");
+        await db.Entry(application).ReloadAsync();
+        await db.Entry(application.DistributionDay).ReloadAsync();
 
         var phase = DistributionService.GetPhase(application.DistributionDay, Now);
         var cancellable = application.Status == ApplicationStatus.Pending && phase == DistributionPhase.Accepting
@@ -93,6 +107,7 @@ public class ApplicationService(AppDbContext db, TimeProvider clock, AuditServic
         if (pass is not null && phase == DistributionPhase.Accepting) pass.UsedOnApplicationId = null;
 
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
         return ServiceResult.Ok();
     }
 

@@ -17,41 +17,62 @@ public class DataRetentionService(AppDbContext db, UserManager<ApplicationUser> 
         var user = await users.FindByIdAsync(userId);
         if (user is null || user.AnonymizedAt is not null) return ServiceResult.Fail("Kullanıcı bulunamadı.");
 
-        var now = clock.GetUtcNow().UtcDateTime;
-
-        // Open applications are withdrawn so no meal is held for a person who no longer exists.
-        var open = await db.MealApplications
-            .Where(a => a.ApplicantId == userId && (a.Status == ApplicationStatus.Pending || a.Status == ApplicationStatus.Approved))
-            .ToListAsync();
-        foreach (var a in open)
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var committed = false;
+        try
         {
-            a.Status = ApplicationStatus.Withdrawn;
-            a.StatusChangedAt = now;
+            var now = clock.GetUtcNow().UtcDateTime;
+            // Conditional database updates do not overwrite a delivery with a stale
+            // application snapshot. Every mutation, including Identity, shares this transaction.
+            await db.MealApplications
+                .Where(a => a.ApplicantId == userId && (a.Status == ApplicationStatus.Pending || a.Status == ApplicationStatus.Approved || a.Status == ApplicationStatus.Waitlisted))
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, ApplicationStatus.Withdrawn)
+                    .SetProperty(a => a.StatusChangedAt, now));
+            await db.MealApplications.Where(a => a.ApplicantId == userId)
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.PickupCode, (string?)null).SetProperty(a => a.QrToken, (string?)null));
+            await db.PriorityPasses.Where(p => p.ApplicantId == userId).ExecuteDeleteAsync();
+            await db.Notifications.Where(n => n.UserId == userId).ExecuteDeleteAsync();
+
+            // Previously loaded entities must not write the old personal data back later.
+            db.ChangeTracker.Clear();
+            user = await users.FindByIdAsync(userId);
+            if (user is null || user.AnonymizedAt is not null) return ServiceResult.Fail("Kullanıcı bulunamadı.");
+            var placeholder = "silindi-" + user.Id;
+            user.FullName = "Silinmiş Kullanıcı";
+            user.PhoneNumber = null;
+            user.PhoneNumberConfirmed = false;
+            user.Email = null;
+            user.NormalizedEmail = null;
+            user.UserName = placeholder;
+            user.NormalizedUserName = placeholder.ToUpperInvariant();
+            user.PasswordHash = null;
+            user.AnonymizedAt = now;
+            user.IsSuspended = true;
+            user.LockoutEnabled = true;
+            user.LockoutEnd = DateTimeOffset.MaxValue;
+            var result = await users.UpdateAsync(user);
+            if (!result.Succeeded) return ServiceResult.Fail("Hesap silinemedi.");
+            var stamp = await users.UpdateSecurityStampAsync(user);
+            if (!stamp.Succeeded) return ServiceResult.Fail("Hesap oturumları kapatılamadı; silme işlemi geri alındı.");
+
+            await audit.LogAsync(AuditActions.AccountDeleted, nameof(ApplicationUser), user.Id);
+            await tx.CommitAsync();
+            committed = true;
+            return ServiceResult.Ok();
         }
-        await db.MealApplications.Where(a => a.ApplicantId == userId).ForEachAsync(a => { a.PickupCode = null; a.QrToken = null; });
-        db.PriorityPasses.RemoveRange(db.PriorityPasses.Where(p => p.ApplicantId == userId));
-        db.Notifications.RemoveRange(db.Notifications.Where(n => n.UserId == userId));
-        await db.SaveChangesAsync();
-
-        var placeholder = "silindi-" + user.Id[..8];
-        user.FullName = "Silinmiş Kullanıcı";
-        user.PhoneNumber = null;
-        user.PhoneNumberConfirmed = false;
-        user.Email = null;
-        user.NormalizedEmail = null;
-        user.UserName = placeholder;
-        user.NormalizedUserName = placeholder.ToUpperInvariant();
-        user.PasswordHash = null;
-        user.AnonymizedAt = now;
-        user.IsSuspended = true;
-        user.LockoutEnabled = true;
-        user.LockoutEnd = DateTimeOffset.MaxValue;
-        var result = await users.UpdateAsync(user);
-        if (!result.Succeeded) return ServiceResult.Fail("Hesap silinemedi.");
-        await users.UpdateSecurityStampAsync(user);
-
-        await audit.LogAsync(AuditActions.AccountDeleted, nameof(ApplicationUser), user.Id);
-        return ServiceResult.Ok();
+        catch (DbUpdateException ex)
+        {
+            logger.LogError(ex, "Account anonymisation failed; transaction rolled back.");
+            return ServiceResult.Fail("Hesap silinemedi. İşlem geri alındı; tekrar deneyin.");
+        }
+        finally
+        {
+            if (!committed)
+            {
+                await tx.RollbackAsync();
+                db.ChangeTracker.Clear();
+            }
+        }
     }
 
     /// <summary>Anonymises applicants with no activity within the configured retention period.</summary>
@@ -70,12 +91,17 @@ public class DataRetentionService(AppDbContext db, UserManager<ApplicationUser> 
             .Select(u => u.Id)
             .ToListAsync(ct);
 
-        foreach (var id in stale) await AnonymizeAsync(id);
-        if (stale.Count > 0)
+        var count = 0;
+        foreach (var id in stale)
         {
-            logger.LogInformation("Retention anonymised {Count} inactive accounts.", stale.Count);
-            await audit.LogAsync(AuditActions.RetentionRun, details: $"count={stale.Count};months={months}");
+            ct.ThrowIfCancellationRequested();
+            if ((await AnonymizeAsync(id)).Succeeded) count++;
         }
-        return stale.Count;
+        if (count > 0)
+        {
+            logger.LogInformation("Retention anonymised {Count} inactive accounts.", count);
+            await audit.LogAsync(AuditActions.RetentionRun, details: $"count={count};months={months}");
+        }
+        return count;
     }
 }

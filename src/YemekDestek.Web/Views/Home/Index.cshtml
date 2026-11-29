@@ -1,67 +1,42 @@
-﻿@model HomeViewModel
+@model HomeViewModel
+@inject TimeProvider Clock
 @{
-    ViewData["Title"] = "Artan yemek, ihtiyaç sahibine";
+    ViewData["Title"] = "Bugünkü Dağıtımlar";
 }
-<section class="yd-hero">
-    <div class="yd-hero-inner">
-        <div>
-            <span class="yd-pill badge-soft-yellow mb-3">Ücretsiz · Günlük başvuru</span>
-            <h1>Yurt ve yemekhanelerde artan yemek <mark>çöpe değil</mark>, ihtiyaç sahibine.</h1>
-            <p class="lead">
-                Toplu yemek üretilen kurumlarda tüketilmeyen porsiyonlar her gün sınırlı sayıda ücretsiz paket olarak dağıtılır.
-                Başvurunuzu yapın, sıranızı takip edin, onaylanırsanız teslim kodunuzla yemeğinizi alın.
-            </p>
-            <div class="d-flex flex-wrap gap-2 mt-4">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <a class="btn btn-yellow btn-lg px-4" href="@(User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : "/panel")">Panelime git</a>
-                }
-                else
-                {
-                    <a class="btn btn-yellow btn-lg px-4" href="/kayit">Hemen kayıt ol</a>
-                    <a class="btn btn-outline-soft btn-lg px-4" href="/giris">Giriş yap</a>
-                }
-            </div>
-            <div class="d-flex gap-4 mt-4 small text-muted">
-                <span><strong class="text-dark fs-5">@Model.InstitutionCount</strong> katılımcı kurum</span>
-                <span><strong class="text-dark fs-5">@Model.TotalDelivered.ToString("N0")</strong> paket teslim edildi</span>
-            </div>
-        </div>
-        <div class="yd-steps" aria-label="Nasıl çalışır">
-            <div class="yd-step"><div><strong>Başvurun</strong><span>Kurum günün dağıtımını açtığında, başvuru saatleri içinde tek tıkla başvurun.</span></div></div>
-            <div class="yd-step"><div><strong>Sıranızı izleyin</strong><span>Başvuru sırası esas alınır. Kontenjan dolarsa bir sonraki dağıtımda öncelikli sıraya alınırsınız.</span></div></div>
-            <div class="yd-step"><div><strong>Kodunuzla teslim alın</strong><span>Onaylanırsanız QR kodunuzu veya 6 haneli teslim kodunuzu görevliye gösterin.</span></div></div>
-        </div>
-    </div>
-</section>
 
-<section class="yd-section" aria-labelledby="todayTitle">
-    <h2 class="yd-section-title" id="todayTitle">Bugünkü dağıtımlar</h2>
-    <p class="text-muted small mb-3">@TurkeyTime.FormatDate(Model.Today)</p>
+<section class="yd-section yd-distributions-page" aria-labelledby="todayTitle">
+    <div class="yd-distributions-heading">
+        <div>
+            <h1 id="todayTitle">Bir tabak, <span>bir destek.</span></h1>
+            <p>Bugün Konya'da paylaşılan sofraları keşfet, sana uygun dağıtıma başvur.</p>
+        </div>
+        <span class="yd-today-date"><i class="bi bi-calendar3" aria-hidden="true"></i> @TurkeyTime.FormatDate(Model.Today)</span>
+    </div>
 
     @if (Model.Institutions.Count == 0)
     {
         <div class="yd-card yd-empty">
             <div class="yd-empty-title">Henüz katılımcı kurum yok</div>
             <p class="yd-empty-text">Kurumlar sisteme eklendiğinde dağıtımlar burada görünecek.</p>
+            <a class="btn btn-outline-soft mt-3" href="/nasil-isler">Nasıl işler? <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
         </div>
     }
     else
     {
-        <div class="row g-3">
+        <div class="yd-distribution-grid" data-distributions-url="@Url.Action("DistributionUpdates", "Home")" data-server-time="@Clock.GetUtcNow().UtcDateTime.ToString("O")">
             @foreach (var i in Model.Institutions)
             {
-                <div class="col-md-6 col-lg-4">
-                    <div class="yd-card h-100">
-                        <div class="yd-card-body">
-                            <div class="d-flex justify-content-between align-items-start gap-2">
+                <article class="yd-distribution-card" data-day-id="@i.Today?.Id" data-phase="@i.Phase"
+                         data-opens-at="@i.Today?.ApplicationOpensAt.ToString("O")" data-closes-at="@i.Today?.ApplicationClosesAt.ToString("O")"
+                         data-pickup-starts-at="@i.Today?.PickupStartsAt.ToString("O")" data-pickup-ends-at="@i.Today?.PickupEndsAt.ToString("O")">
+                            <div class="yd-distribution-card-head">
                                 <div>
-                                    <div class="fw-bold">@i.Name</div>
+                                    <h2>@i.Name</h2>
                                     <div class="small-label">@Display.Type(i.Type) · @i.District / @i.City</div>
                                 </div>
                                 @if (i.Phase is DistributionPhase phase)
                                 {
-                                    <span class="yd-pill @Display.Badge(phase)">@Display.Phase(phase)</span>
+                                    <span data-day-phase class="yd-pill @Display.Badge(phase)">@Display.Phase(phase)</span>
                                 }
                                 else
                                 {
@@ -70,15 +45,44 @@
                             </div>
                             @if (i.Today is DistributionDay d)
                             {
-                                <div class="yd-offer-meta mt-3 mb-0">
-                                    <span><i class="bi bi-box-seam" aria-hidden="true"></i> @d.Capacity paket</span>
-                                    <span><i class="bi bi-pencil-square" aria-hidden="true"></i> Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</span>
-                                    <span><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</span>
+                                <div class="yd-distribution-menu">
+                                    <span>GÜNÜN MENÜSÜ</span>
+                                    @if (string.IsNullOrWhiteSpace(d.MenuNote))
+                                    {
+                                        <p>Menü bilgisi kurum tarafından paylaşılmadı.</p>
+                                    }
+                                    else
+                                    {
+                                        var dishes = d.MenuNote.Split(new[] { ',', ';', '\n', '·' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                            .SelectMany(item => item.Split(" ve ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                                        <ul class="yd-menu-items" aria-label="Günün yemekleri">
+                                            @foreach (var dish in dishes)
+                                            {
+                                                <li>@dish</li>
+                                            }
+                                        </ul>
+                                    }
                                 </div>
+                                <div class="yd-distribution-numbers">
+                                    <div><i class="bi bi-box-seam" aria-hidden="true"></i><strong data-day-capacity>@Display.Capacity(d.Capacity)</strong><span>porsiyon</span></div>
+                                    <div><i class="bi bi-people" aria-hidden="true"></i><strong data-day-applications>@i.Applications</strong><span>başvuru</span></div>
+                                </div>
+                                var percentage = d.Capacity > 0 ? (int)Math.Min(100, (long)i.Applications * 100 / d.Capacity) : 0;
+                                <div class="yd-demand" data-demand>
+                                    <div data-demand-label hidden="@(d.Capacity == 0)" class="yd-demand-label"><span>Başvuru yoğunluğu</span><strong data-demand-ratio>@(d.Capacity > 0 ? $"{i.Applications} / {d.Capacity}" : "Henüz belli değil")</strong></div>
+                                    <div data-demand-track hidden="@(d.Capacity == 0)" class="yd-demand-track" role="progressbar" aria-label="Başvuru sayısının porsiyona oranı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@percentage" aria-valuetext="@(d.Capacity > 0 ? $"{i.Applications} başvuru, {d.Capacity} porsiyon" : "Porsiyon sayısı henüz belli değil")"><span data-demand-fill style="width:@(percentage)%"></span></div>
+                                    <div data-demand-unknown hidden="@(d.Capacity > 0)" class="yd-demand-unknown">Porsiyon sayısı henüz açıklanmadı</div>
+                                    <p data-demand-note>@(d.Capacity == 0 ? "Ön başvuru alınıyor. Porsiyon sayısı açıklanınca sonuçlar kesinleşir." : i.Applications > d.Capacity ? "Porsiyonu aşan başvurular sıralama sonunda bekleme listesine alınır." : "Bu oran başvuru yoğunluğunu gösterir; yemek garantisi değildir.")</p>
+                                </div>
+                                <div class="yd-countdown" data-countdown><i class="bi bi-clock" aria-hidden="true"></i><span data-countdown-label>Süre bilgisi</span><strong data-countdown-value>@TurkeyTime.FormatTime(d.ApplicationClosesAt)</strong></div>
+                                <div class="yd-distribution-times"><div><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Başvuru<strong>@TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</strong></span></div><div><i class="bi bi-bag-check" aria-hidden="true"></i><span>Teslim<strong>@TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</strong></span></div></div>
+                                @if (i.Phase is DistributionPhase.Accepting or DistributionPhase.Upcoming)
+                                {
+                                    var panelUrl = User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : "/panel";
+                                    <a data-day-action hidden="@(i.Phase != DistributionPhase.Accepting)" class="btn btn-yellow yd-distribution-action" href="@(User.Identity?.IsAuthenticated == true ? panelUrl : "/giris?returnUrl=%2Fpanel")">@(User.Identity?.IsAuthenticated == true ? "Panele Git" : "Başvurmak İçin Giriş Yap") <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                }
                             }
-                        </div>
-                    </div>
-                </div>
+                </article>
             }
         </div>
     }

@@ -41,6 +41,16 @@ public class DeliveryController(AppDbContext db, DeliveryService delivery, TimeP
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    public async Task<IActionResult> SkipWaitlisted(int id, string? reason)
+    {
+        var result = await delivery.SkipWaitlistedAsync(InstitutionId, id, reason);
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
+            ? "Kişi bugünkü bekleme sırasından çıkarıldı. İşlem gerekçesi kaydedildi."
+            : result.Error;
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task<DeliveryViewModel> BuildAsync(DeliveryCandidate? candidate = null, string? error = null)
     {
         var today = TurkeyTime.Today(clock);

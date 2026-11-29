@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Net;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -109,19 +111,32 @@ builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<UserAdminService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<AnnouncementService>();
+builder.Services.AddScoped<InstitutionRequestService>();
 builder.Services.AddScoped<ReportPageBuilder>();
 builder.Services.AddSingleton<QrCodeService>();
 builder.Services.AddSingleton<ISmsSender, NullSmsSender>();
 if (config.GetValue("Scheduler:Enabled", true))
     builder.Services.AddHostedService<DistributionScheduler>();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    // Behind a container reverse proxy the proxy address is not known in advance.
-    o.KnownIPNetworks.Clear();
-    o.KnownProxies.Clear();
+    // Preserve the framework's loopback defaults; never trust every sender.
+    foreach (var value in config.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [])
+    {
+        if (string.IsNullOrWhiteSpace(value)) continue;
+        if (!IPAddress.TryParse(value, out var address))
+            throw new InvalidOperationException("ReverseProxy:KnownProxies contains an invalid IP address.");
+        o.KnownProxies.Add(address);
+    }
+    foreach (var value in config.GetSection("ReverseProxy:KnownNetworks").Get<string[]>() ?? [])
+    {
+        if (string.IsNullOrWhiteSpace(value)) continue;
+        if (!System.Net.IPNetwork.TryParse(value, out var network) || network.PrefixLength == 0)
+            throw new InvalidOperationException("ReverseProxy:KnownNetworks must contain specific CIDR networks, not all addresses.");
+        o.KnownIPNetworks.Add(network);
+    }
 });
 
 var app = builder.Build();
@@ -156,6 +171,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 
 app.MapControllerRoute("login", "giris", new { controller = "Account", action = "Login" });
 app.MapControllerRoute("register", "kayit", new { controller = "Account", action = "Register" });

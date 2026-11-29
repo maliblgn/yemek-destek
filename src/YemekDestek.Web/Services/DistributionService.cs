@@ -7,7 +7,7 @@ namespace YemekDestek.Web.Services;
 
 public record DayInput(
     DateOnly Date,
-    int Capacity,
+    int? Capacity,
     TimeOnly ApplicationOpens,
     TimeOnly ApplicationCloses,
     TimeOnly PickupStarts,
@@ -31,7 +31,7 @@ public class DistributionService(
         DistributionStatus.Allocated => nowUtc < day.PickupStartsAt ? DistributionPhase.Allocated : DistributionPhase.Pickup,
         _ => nowUtc < day.ApplicationOpensAt ? DistributionPhase.Upcoming
             : nowUtc < day.ApplicationClosesAt ? DistributionPhase.Accepting
-            : DistributionPhase.AwaitingAllocation
+            : day.Capacity == 0 ? DistributionPhase.AwaitingCapacity : DistributionPhase.AwaitingAllocation
     };
 
     public DistributionPhase GetPhase(DistributionDay day) => GetPhase(day, Now);
@@ -74,8 +74,13 @@ public class DistributionService(
 
     public async Task<ServiceResult> UpdateAsync(int dayId, int institutionId, DayInput input)
     {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var locked = await db.DistributionDays.Where(d => d.Id == dayId && d.InstitutionId == institutionId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, d => d.Capacity));
+        if (locked == 0) return ServiceResult.Fail("Dağıtım kaydı bulunamadı.");
         var day = await db.DistributionDays.FirstOrDefaultAsync(d => d.Id == dayId && d.InstitutionId == institutionId);
         if (day is null) return ServiceResult.Fail("Dağıtım kaydı bulunamadı.");
+        await db.Entry(day).ReloadAsync();
         if (day.Status != DistributionStatus.Scheduled)
             return ServiceResult.Fail("Sıralaması yapılmış, tamamlanmış veya iptal edilmiş bir dağıtım düzenlenemez.");
 
@@ -92,19 +97,45 @@ public class DistributionService(
         Apply(day, input);
         audit.Add(AuditActions.DayUpdated, nameof(DistributionDay), day.Id, $"capacity={day.Capacity}");
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return ServiceResult.Ok();
+    }
+
+    public async Task<ServiceResult> SetCapacityAsync(int dayId, int institutionId, int capacity)
+    {
+        if (capacity < 1 || capacity > MaxCapacity) return ServiceResult.Fail($"Porsiyon 1 ile {MaxCapacity} arasında olmalıdır.");
+        await using (var tx = await db.Database.BeginTransactionAsync())
+        {
+            var changed = await db.DistributionDays.Where(d => d.Id == dayId && d.InstitutionId == institutionId
+                && d.Status == DistributionStatus.Scheduled && d.PickupEndsAt > Now)
+                .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, capacity));
+            if (changed == 0) return ServiceResult.Fail("Dağıtım bulunamadı, süresi doldu veya sıralaması zaten yapıldı.");
+            await RefreshTrackedDayAsync(dayId, default);
+            audit.Add(AuditActions.DayUpdated, nameof(DistributionDay), dayId, $"capacity={capacity}");
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+        }
+        await AllocateAsync(dayId);
         return ServiceResult.Ok();
     }
 
     public async Task<ServiceResult> CloseEarlyAsync(int dayId, int institutionId)
     {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        await db.DistributionDays.Where(d => d.Id == dayId && d.InstitutionId == institutionId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, d => d.Capacity));
         var day = await db.DistributionDays.FirstOrDefaultAsync(d => d.Id == dayId && d.InstitutionId == institutionId);
         if (day is null) return ServiceResult.Fail("Dağıtım kaydı bulunamadı.");
+        await db.Entry(day).ReloadAsync();
+        if (day.Capacity == 0) return ServiceResult.Fail("Başvuruları kapatmadan önce porsiyon sayısını girin.");
         if (GetPhase(day) != DistributionPhase.Accepting)
             return ServiceResult.Fail("Yalnızca başvuruya açık bir dağıtım erken kapatılabilir.");
 
         day.ApplicationClosesAt = Now;
         audit.Add(AuditActions.DayClosedEarly, nameof(DistributionDay), day.Id);
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        await tx.DisposeAsync();
 
         await AllocateAsync(dayId);
         return ServiceResult.Ok();
@@ -115,9 +146,13 @@ public class DistributionService(
         if (string.IsNullOrWhiteSpace(reason)) return ServiceResult.Fail("İptal nedeni yazılmalıdır.");
 
         await using var tx = await db.Database.BeginTransactionAsync();
+        // Serialize cancellation with delivery, allocation and application changes.
+        await db.DistributionDays.Where(d => d.Id == dayId && d.InstitutionId == institutionId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, d => d.Capacity));
         var day = await db.DistributionDays.Include(d => d.Institution)
             .FirstOrDefaultAsync(d => d.Id == dayId && d.InstitutionId == institutionId);
         if (day is null) return ServiceResult.Fail("Dağıtım kaydı bulunamadı.");
+        await db.Entry(day).ReloadAsync();
         if (day.Status is DistributionStatus.Completed or DistributionStatus.Cancelled)
             return ServiceResult.Fail("Tamamlanmış veya zaten iptal edilmiş bir dağıtım iptal edilemez.");
         if (await db.MealApplications.AnyAsync(a => a.DistributionDayId == dayId && a.Status == ApplicationStatus.Delivered))
@@ -168,7 +203,7 @@ public class DistributionService(
         await using var tx = await db.Database.BeginTransactionAsync(ct);
 
         var claimed = await db.DistributionDays
-            .Where(d => d.Id == dayId && d.Status == DistributionStatus.Scheduled && d.ApplicationClosesAt <= now)
+            .Where(d => d.Id == dayId && d.Status == DistributionStatus.Scheduled && d.Capacity > 0 && d.ApplicationClosesAt <= now)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, DistributionStatus.Allocated).SetProperty(d => d.AllocatedAt, now), ct);
         if (claimed == 0) return false;
         await RefreshTrackedDayAsync(dayId, ct);
@@ -279,14 +314,31 @@ public class DistributionService(
     {
         var now = Now;
         var toAllocate = await db.DistributionDays
-            .Where(d => d.Status == DistributionStatus.Scheduled && d.ApplicationClosesAt <= now)
+            .Where(d => d.Status == DistributionStatus.Scheduled && d.Capacity > 0 && d.ApplicationClosesAt <= now)
             .Select(d => d.Id).ToListAsync(ct);
-        foreach (var id in toAllocate) await AllocateAsync(id, ct);
+        foreach (var id in toAllocate) await ProcessOneAsync(id, () => AllocateAsync(id, ct), ct);
 
         var toComplete = await db.DistributionDays
             .Where(d => d.Status == DistributionStatus.Allocated && d.PickupEndsAt <= now)
             .Select(d => d.Id).ToListAsync(ct);
-        foreach (var id in toComplete) await CompleteAsync(id, ct);
+        foreach (var id in toComplete) await ProcessOneAsync(id, () => CompleteAsync(id, ct), ct);
+
+        var expired = await db.DistributionDays.Where(d => d.Status == DistributionStatus.Scheduled && d.Capacity == 0 && d.PickupEndsAt <= now)
+            .Select(d => new { d.Id, d.InstitutionId }).ToListAsync(ct);
+        foreach (var day in expired)
+            await ProcessOneAsync(day.Id, () => CancelAsync(day.Id, day.InstitutionId, "Teslim süresi bitene kadar porsiyon bilgisi girilmedi."), ct);
+    }
+
+    private async Task ProcessOneAsync(int dayId, Func<Task> action, CancellationToken ct)
+    {
+        try { await action(); }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            // A rolled-back day's tracked changes must not leak into the next day's save.
+            db.ChangeTracker.Clear();
+            logger.LogError(ex, "Distribution {DayId} processing failed; other days will continue and this day will be retried.", dayId);
+        }
     }
 
     /// <summary>ExecuteUpdate bypasses the change tracker; an instance already loaded in this scope would keep the old status.</summary>
@@ -301,7 +353,7 @@ public class DistributionService(
         var today = TurkeyTime.Today(clock);
         if (isNew && input.Date < today) return "Geçmiş bir tarih için dağıtım açılamaz.";
         if (input.Date > today.AddDays(60)) return "Dağıtım en fazla 60 gün sonrası için planlanabilir.";
-        if (input.Capacity < 1 || input.Capacity > MaxCapacity) return $"Kontenjan 1 ile {MaxCapacity} arasında olmalıdır.";
+        if (input.Capacity.HasValue && (input.Capacity < 1 || input.Capacity > MaxCapacity)) return $"Kontenjan 1 ile {MaxCapacity} arasında olmalıdır; belli değilse boş bırakın.";
         if (input.ApplicationOpens >= input.ApplicationCloses) return "Başvuru bitiş saati başlangıç saatinden sonra olmalıdır.";
         if (input.ApplicationCloses > input.PickupStarts) return "Teslim başlangıcı, başvuru bitişinden önce olamaz.";
         if (input.PickupStarts >= input.PickupEnds) return "Teslim bitiş saati başlangıç saatinden sonra olmalıdır.";
@@ -313,7 +365,7 @@ public class DistributionService(
     private static void Apply(DistributionDay day, DayInput input)
     {
         day.Date = input.Date;
-        day.Capacity = input.Capacity;
+        day.Capacity = input.Capacity ?? 0;
         day.ApplicationOpensAt = TurkeyTime.ToUtc(input.Date, input.ApplicationOpens);
         day.ApplicationClosesAt = TurkeyTime.ToUtc(input.Date, input.ApplicationCloses);
         day.PickupStartsAt = TurkeyTime.ToUtc(input.Date, input.PickupStarts);

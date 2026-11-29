@@ -1,4 +1,5 @@
 <div class="yd-sidebar-section">Yönetim</div>
+<a asp-area="Admin" asp-controller="InstitutionRequests" asp-action="Index" class="@Html.ActiveIf("InstitutionRequests")" aria-current="@Html.AriaCurrent("InstitutionRequests")"><i class="bi bi-inbox" aria-hidden="true"></i> Kurum Başvuruları</a>
 <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="@Html.ActiveIf("Dashboard")" aria-current="@Html.AriaCurrent("Dashboard")"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Genel Bakış</a>
 <a asp-area="Admin" asp-controller="Institutions" asp-action="Index" class="@Html.ActiveIf("Institutions")" aria-current="@Html.AriaCurrent("Institutions")"><i class="bi bi-building" aria-hidden="true"></i> Kurum Yönetimi</a>
 <a asp-area="Admin" asp-controller="Staff" asp-action="Index" class="@Html.ActiveIf("Staff")" aria-current="@Html.AriaCurrent("Staff")"><i class="bi bi-person-badge" aria-hidden="true"></i> Personel Yönetimi</a>

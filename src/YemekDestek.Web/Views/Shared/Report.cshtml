@@ -1,5 +1,7 @@
 @model ReportViewModel
 @{
+    Layout = "_PanelLayout";
+    ViewData["TopbarTitle"] = User.IsInRole(Roles.Admin) ? "Yönetim Paneli" : "Kurum Paneli";
     ViewData["Title"] = "Raporlar";
     var s = Model.Summary;
     var f = Model.Filter;
@@ -74,7 +76,7 @@
                             <td class="text-nowrap">@r.Date.ToString("dd.MM.yyyy")</td>
                             @if (Model.Institutions is not null) { <td>@r.Institution</td> }
                             <td>@Display.Status(r.Status)</td>
-                            <td class="text-end">@r.Capacity</td>
+                            <td class="text-end">@Display.Capacity(r.Capacity)</td>
                             <td class="text-end">@r.Applications</td>
                             <td class="text-end">@r.Approved</td>
                             <td class="text-end fw-semibold">@r.Delivered</td>
@@ -92,3 +94,4 @@
     <script src="~/lib/chart.js/chart.umd.min.js"></script>
     <script src="~/js/charts.js" asp-append-version="true"></script>
 }
+

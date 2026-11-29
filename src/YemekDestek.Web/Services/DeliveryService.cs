@@ -66,11 +66,26 @@ public class DeliveryService(AppDbContext db, TimeProvider clock, AuditService a
 
     public async Task<ServiceResult> DeliverAsync(int institutionId, int applicationId, string staffId)
     {
+        var dayId = await db.MealApplications
+            .Where(x => x.Id == applicationId && x.DistributionDay.InstitutionId == institutionId)
+            .Select(x => (int?)x.DistributionDayId).FirstOrDefaultAsync();
+        if (dayId is null) return ServiceResult.Fail("Başvuru bulunamadı.");
+
         await using var tx = await db.Database.BeginTransactionAsync();
+        // A write takes a database lock until commit. All deliveries for this day
+        // acquire it before reading capacity or application state, including on
+        // different app instances. No schema change or in-process lock is needed.
+        await db.DistributionDays.Where(d => d.Id == dayId && d.InstitutionId == institutionId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, d => d.Capacity));
+
         var a = await db.MealApplications
             .Include(x => x.DistributionDay)
             .FirstOrDefaultAsync(x => x.Id == applicationId && x.DistributionDay.InstitutionId == institutionId);
         if (a is null) return ServiceResult.Fail("Başvuru bulunamadı.");
+
+        // Lookup and Deliver can share a scoped context: discard the earlier snapshot.
+        await db.Entry(a).ReloadAsync();
+        await db.Entry(a.DistributionDay).ReloadAsync();
 
         var check = await CheckDeliverableAsync(a);
         if (check.Error is not null) return ServiceResult.Fail(check.Error);
@@ -101,21 +116,41 @@ public class DeliveryService(AppDbContext db, TimeProvider clock, AuditService a
         if (day.Status == DistributionStatus.Completed) return ("Bu dağıtımın teslim süresi sona ermiş.", null);
         if (day.Status != DistributionStatus.Allocated) return ("Sıralama henüz yapılmadı; teslim başlamadı.", null);
 
+        if (Now < day.PickupStartsAt)
+            return ($"Teslim saati henüz başlamadı ({TurkeyTime.FormatTime(day.PickupStartsAt)}).", null);
+        if (Now >= day.PickupEndsAt) return ("Bu dağıtımın teslim süresi sona ermiş.", null);
+
+        if (a.Status is ApplicationStatus.Approved or ApplicationStatus.Waitlisted)
+        {
+            if (await db.MealApplications.CountAsync(x => x.DistributionDayId == day.Id && x.Status == ApplicationStatus.Delivered) >= day.Capacity)
+                return ("Kontenjan kadar teslim yapıldı, yemek kalmadı.", null);
+            if (await db.Users.AnyAsync(u => u.Id == a.ApplicantId && (u.IsSuspended || u.AnonymizedAt != null)))
+                return ("Bu hesap teslim için uygun değil.", null);
+        }
+
         switch (a.Status)
         {
             case ApplicationStatus.Delivered:
                 return ($"Bu başvuru için {TurkeyTime.FormatTime(a.DeliveredAt!.Value)} saatinde teslim yapılmış.", null);
             case ApplicationStatus.Withdrawn:
-                return ("Başvuru sahibi başvurusunu geri çekmiş.", null);
+                return ("Bu başvuru geri çekilmiş veya bekleme sırasından çıkarılmış.", null);
             case ApplicationStatus.Approved:
-                return (null, Now < day.PickupStartsAt ? $"Teslim saati henüz başlamadı ({TurkeyTime.FormatTime(day.PickupStartsAt)})." : null);
+                return (null, null);
             case ApplicationStatus.Waitlisted:
-                var delivered = await db.MealApplications.CountAsync(x => x.DistributionDayId == day.Id && x.Status == ApplicationStatus.Delivered);
-                if (delivered >= day.Capacity) return ("Kontenjan kadar teslim yapıldı, yemek kalmadı.", null);
-
                 var elsewhere = await db.MealApplications.AnyAsync(x => x.ApplicantId == a.ApplicantId && x.DistributionDate == a.DistributionDate
                     && x.Id != a.Id && (x.Status == ApplicationStatus.Pending || x.Status == ApplicationStatus.Approved || x.Status == ApplicationStatus.Delivered));
                 if (elsewhere) return ("Bu kişinin bugün başka bir kurumda aktif başvurusu var.", null);
+
+                var nextId = await db.MealApplications
+                    .Where(x => x.DistributionDayId == day.Id && x.Status == ApplicationStatus.Waitlisted
+                        && !x.Applicant.IsSuspended && x.Applicant.AnonymizedAt == null
+                        && !db.MealApplications.Any(other => other.ApplicantId == x.ApplicantId
+                            && other.DistributionDate == x.DistributionDate && other.Id != x.Id
+                            && (other.Status == ApplicationStatus.Pending || other.Status == ApplicationStatus.Approved || other.Status == ApplicationStatus.Delivered)))
+                    .OrderBy(x => x.QueuePosition).ThenBy(x => x.Id)
+                    .Select(x => (int?)x.Id).FirstOrDefaultAsync();
+                if (nextId != a.Id)
+                    return ("Bekleme sırasında önce başka bir kişi var. Önce sıradaki kişinin işlemini tamamlayın.", null);
 
                 var waitingApproved = await db.MealApplications.CountAsync(x => x.DistributionDayId == day.Id && x.Status == ApplicationStatus.Approved);
                 return (null, waitingApproved > 0
@@ -124,5 +159,37 @@ public class DeliveryService(AppDbContext db, TimeProvider clock, AuditService a
             default:
                 return ("Bu başvuru teslim için uygun değil.", null);
         }
+    }
+
+    public async Task<ServiceResult> SkipWaitlistedAsync(int institutionId, int applicationId, string? reason)
+    {
+        reason = reason?.Trim();
+        if (string.IsNullOrEmpty(reason) || reason.Length > 300)
+            return ServiceResult.Fail("Sıradan çıkarma gerekçesi 1–300 karakter olmalıdır.");
+
+        var dayId = await db.MealApplications
+            .Where(a => a.Id == applicationId && a.DistributionDay.InstitutionId == institutionId)
+            .Select(a => (int?)a.DistributionDayId).FirstOrDefaultAsync();
+        if (dayId is null) return ServiceResult.Fail("Başvuru bulunamadı.");
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        await db.DistributionDays.Where(d => d.Id == dayId && d.InstitutionId == institutionId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Capacity, d => d.Capacity));
+        var a = await db.MealApplications.Include(x => x.DistributionDay).FirstAsync(x => x.Id == applicationId);
+        await db.Entry(a).ReloadAsync();
+        await db.Entry(a.DistributionDay).ReloadAsync();
+        var day = a.DistributionDay;
+        if (day.Status != DistributionStatus.Allocated || Now < day.PickupStartsAt || Now >= day.PickupEndsAt)
+            return ServiceResult.Fail("Sıradan çıkarma yalnızca teslim saatlerinde yapılabilir.");
+        if (a.Status != ApplicationStatus.Waitlisted)
+            return ServiceResult.Fail("Yalnızca bekleyen başvurular sıradan çıkarılabilir.");
+
+        a.Status = ApplicationStatus.Withdrawn;
+        a.StatusChangedAt = Now;
+        // Keep the next-distribution priority pass; this action only removes today's wait.
+        audit.Add(AuditActions.WaitlistSkipped, nameof(MealApplication), a.Id, reason);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return ServiceResult.Ok();
     }
 }

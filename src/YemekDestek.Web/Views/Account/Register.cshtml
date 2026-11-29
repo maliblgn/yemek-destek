@@ -2,10 +2,11 @@
 @{
     ViewData["Title"] = "Kayıt Ol";
 }
-<div class="yd-auth-wrap">
+<div class="yd-auth-wrap yd-auth-page yd-register-page">
     <div class="yd-auth-card">
-        <h1 class="yd-auth-title">Yemek Desteği İçin Kayıt</h1>
-        <p class="yd-auth-sub">Kayıt ücretsizdir. Telefon numaranız giriş bilginiz olarak kullanılır.</p>
+        <span class="yd-auth-kicker">DAYANIŞMAYA KATILIN</span>
+        <h1 class="yd-auth-title">Ücretsiz hesap oluşturun.</h1>
+        <p class="yd-auth-sub">Telefon numaranızı giriş yaparken kullanacaksınız.</p>
 
         <form method="post" asp-action="Register" novalidate>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
@@ -46,13 +47,16 @@
                     <div class="yd-field">
                         <span class="yd-field-icon" aria-hidden="true"><i class="bi bi-lock-fill"></i></span>
                         <input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Şifrenizi tekrar girin" />
+                        <button type="button" class="yd-eye" data-toggle-password="#ConfirmPassword" aria-label="Şifre tekrarını göster" aria-pressed="false" data-no-lock>
+                            <i class="bi bi-eye-fill" aria-hidden="true"></i>
+                        </button>
                     </div>
                     <span asp-validation-for="ConfirmPassword"></span>
                 </div>
                 <div id="pwHelp" class="form-text mt-1">Şifre en az 8 karakter olmalı ve en az bir rakam içermelidir.</div>
             </div>
 
-            <div class="yd-note warn mb-4">
+            <div class="yd-auth-consent mb-4">
                 <div class="form-check m-0">
                     <input class="form-check-input" type="checkbox" name="KvkkConsent" id="KvkkConsent" value="true" @(Model.KvkkConsent ? "checked" : "") />
                     <label class="form-check-label small" for="KvkkConsent">
@@ -64,7 +68,7 @@
             </div>
 
             <button type="submit" class="btn-auth">
-                <i class="bi bi-person-plus me-1" aria-hidden="true"></i> Kayıt Ol
+                <span>Kayıt Ol</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>
             </button>
         </form>
 

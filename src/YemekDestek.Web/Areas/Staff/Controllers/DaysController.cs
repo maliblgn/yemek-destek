@@ -82,7 +82,7 @@ public class DaysController(AppDbContext db, DistributionService distribution, T
         {
             Id = day.Id,
             Date = day.Date,
-            Capacity = day.Capacity,
+            Capacity = day.Capacity > 0 ? day.Capacity : null,
             ApplicationOpens = TimeOnly.FromDateTime(TurkeyTime.ToLocal(day.ApplicationOpensAt)),
             ApplicationCloses = TimeOnly.FromDateTime(TurkeyTime.ToLocal(day.ApplicationClosesAt)),
             PickupStarts = TimeOnly.FromDateTime(TurkeyTime.ToLocal(day.PickupStartsAt)),
@@ -135,6 +135,14 @@ public class DaysController(AppDbContext db, DistributionService distribution, T
         await audit.LogAsync(AuditActions.ReportExported, nameof(DistributionDay), id, "applicant_list");
         return File([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(sb.ToString())], "text/csv; charset=utf-8",
             $"basvurular-{model.Day.Date:yyyy-MM-dd}.csv");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> SetCapacity(int id, int capacity)
+    {
+        var result = await distribution.SetCapacityAsync(id, InstitutionId, capacity);
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded ? "Porsiyon sayısı kaydedildi. Süre dolduysa sıralama başlatıldı." : result.Error;
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     [HttpPost]

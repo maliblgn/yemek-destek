@@ -88,19 +88,21 @@ public class UserAdminService(UserManager<ApplicationUser> users, AppDbContext d
         var user = await users.FindByIdAsync(userId);
         if (user is null || user.AnonymizedAt is not null) return ServiceResult<string>.Fail("Kullanıcı bulunamadı.");
         var roles = await users.GetRolesAsync(user);
-        if (!roles.Any(allowedRoles.Contains)) return ServiceResult<string>.Fail("Bu kullanıcının şifresini sıfırlama yetkiniz yok.");
+        if (roles.Count == 0 || roles.Any(role => !allowedRoles.Contains(role))) return ServiceResult<string>.Fail("Bu kullanıcının şifresini sıfırlama yetkiniz yok.");
 
         var password = SecureCodes.NewTemporaryPassword();
-        await users.RemovePasswordAsync(user);
-        var result = await users.AddPasswordAsync(user, password);
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+        var result = await users.ResetPasswordAsync(user, token, password);
         if (!result.Succeeded) return ServiceResult<string>.Fail("Şifre sıfırlanamadı.");
 
         user.MustChangePassword = true;
         user.LockoutEnd = user.IsSuspended ? DateTimeOffset.MaxValue : null;
         user.AccessFailedCount = 0;
-        await users.UpdateAsync(user);
-        await users.UpdateSecurityStampAsync(user);
+        var updated = await users.UpdateAsync(user);
+        if (!updated.Succeeded) return ServiceResult<string>.Fail("Şifre sıfırlanamadı.");
         await audit.LogAsync(AuditActions.PasswordReset, nameof(ApplicationUser), user.Id);
+        await tx.CommitAsync();
         return ServiceResult<string>.Ok(password);
     }
 

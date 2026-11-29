@@ -1,5 +1,7 @@
 @model AnnouncementFormViewModel
 @{
+    Layout = "_PanelLayout";
+    ViewData["TopbarTitle"] = User.IsInRole(Roles.Admin) ? "Yönetim Paneli" : "Kurum Paneli";
     ViewData["Title"] = Model.Id is null ? "Duyuru Yayınla" : "Duyuruyu Düzenle";
     var isAdmin = User.IsInRole(Roles.Admin);
 }
@@ -46,3 +48,4 @@
     </div>
 </div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
+

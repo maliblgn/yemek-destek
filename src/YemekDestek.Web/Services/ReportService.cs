@@ -84,7 +84,7 @@ public class ReportService(AppDbContext db)
                 r.Date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture),
                 Csv(r.Institution),
                 Display.Status(r.Status),
-                r.Capacity, r.Applications, r.Approved, r.Delivered, r.NoShow, r.Waitlisted, r.Withdrawn));
+                Display.Capacity(r.Capacity), r.Applications, r.Approved, r.Delivered, r.NoShow, r.Waitlisted, r.Withdrawn));
         }
         // BOM so Excel opens Turkish characters correctly.
         return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(sb.ToString())];

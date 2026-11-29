@@ -21,10 +21,10 @@
                     <div class="col-sm-5 text-center">
                         <div class="small-label">Şu anki sıranız</div>
                         <div class="yd-queue-number" data-queue-position>@(q?.Position ?? 0)</div>
-                        <div class="small text-muted">@(q?.TotalApplicants ?? 0) başvuru içinde · kontenjan @day.Capacity</div>
+                        <div class="small text-muted">@(q?.TotalApplicants ?? 0) başvuru içinde · kontenjan <span data-queue-capacity>@Display.Capacity(day.Capacity)</span></div>
                         <div class="mt-2">
                             <span data-queue-state class="yd-pill @(q?.WithinCapacity == true ? "badge-soft-green" : "badge-soft-yellow")">
-                                @(q?.WithinCapacity == true ? "Şu an kontenjan içindesiniz" : "Şu an kontenjan dışındasınız")
+                                @(q?.WithinCapacity is null ? "Ön başvuru alındı; porsiyon sayısı bekleniyor" : q.WithinCapacity == true ? "Şu an kontenjan içindesiniz" : "Şu an kontenjan dışındasınız")
                             </span>
                         </div>
                     </div>
@@ -33,7 +33,7 @@
                         {
                             <p class="small mb-2"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> Önceki dağıtımda bekleme listesinde kaldığınız için öncelikli sıradasınız.</p>
                         }
-                        <p class="small mb-2">Başvuru bitiş saati: <strong>@TurkeyTime.FormatTime(day.ApplicationClosesAt)</strong>. Sonuç o saatte kesinleşir ve size bildirilir. Sıranız sayfa açıkken kendiliğinden güncellenir.</p>
+                        <p class="small mb-2">Başvuru bitiş saati: <strong>@TurkeyTime.FormatTime(day.ApplicationClosesAt)</strong>. Sonuç, başvuru süresi dolup kurum porsiyon sayısını bildirdiğinde kesinleşir. Sıranız sayfa açıkken kendiliğinden güncellenir.</p>
                         <p class="small text-muted mb-3">Teslim: @TurkeyTime.FormatTime(day.PickupStartsAt)–@TurkeyTime.FormatTime(day.PickupEndsAt), @inst.Address</p>
                         @if (Model.CanWithdraw)
                         {

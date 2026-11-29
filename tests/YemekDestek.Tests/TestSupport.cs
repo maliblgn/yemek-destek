@@ -16,10 +16,11 @@ public sealed class FakeClock(DateTime utcNow) : TimeProvider
     public void Advance(TimeSpan by) => UtcNow = UtcNow.Add(by);
 }
 
-/// <summary>A fresh SQLite in-memory database with the real services wired against it.</summary>
+/// <summary>A fresh SQLite in-memory or isolated SQL Server database with the real services.</summary>
 public sealed class TestWorld : IDisposable
 {
-    private readonly SqliteConnection connection;
+    private readonly SqliteConnection? connection;
+    private readonly bool deleteDatabase;
 
     // 11 Nov 2026 12:00 Istanbul time (UTC+3).
     public static readonly DateOnly Day1 = new(2026, 11, 11);
@@ -30,11 +31,26 @@ public sealed class TestWorld : IDisposable
     public ApplicationService Applications { get; }
     public DeliveryService Delivery { get; }
 
-    public TestWorld()
+    public TestWorld(string? sqlServerConnection = null)
     {
-        connection = new SqliteConnection("DataSource=:memory:");
-        connection.Open();
-        Db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        var options = new DbContextOptionsBuilder<AppDbContext>();
+        if (sqlServerConnection is null)
+        {
+            connection = new SqliteConnection("DataSource=:memory:");
+            connection.Open();
+            options.UseSqlite(connection);
+        }
+        else
+        {
+            // Never use or delete an existing database supplied by the caller.
+            var builder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sqlServerConnection)
+            {
+                InitialCatalog = "YemekDestekTests_" + Guid.NewGuid().ToString("N")
+            };
+            options.UseSqlServer(builder.ConnectionString);
+            deleteDatabase = true;
+        }
+        Db = new AppDbContext(options.Options);
         Db.Database.EnsureCreated();
 
         var audit = new AuditService(Db, new HttpContextAccessor(), Clock);
@@ -88,7 +104,8 @@ public sealed class TestWorld : IDisposable
 
     public void Dispose()
     {
+        if (deleteDatabase) Db.Database.EnsureDeleted();
         Db.Dispose();
-        connection.Dispose();
+        connection?.Dispose();
     }
 }

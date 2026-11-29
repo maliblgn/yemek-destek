@@ -13,8 +13,8 @@ public class DayFormViewModel
     public DateOnly Date { get; set; }
 
     [Range(1, DistributionService.MaxCapacity, ErrorMessage = "Kontenjan 1 ile 5000 arasında olmalıdır.")]
-    [Display(Name = "Kontenjan (paket)")]
-    public int Capacity { get; set; }
+    [Display(Name = "Porsiyon sayısı (henüz belli değilse boş bırakın)")]
+    public int? Capacity { get; set; }
 
     [Display(Name = "Başvuru başlangıcı")]
     public TimeOnly ApplicationOpens { get; set; }

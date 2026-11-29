@@ -92,6 +92,93 @@ public class DeliveryTests
     }
 
     [Fact]
+    public async Task Approved_cannot_exceed_capacity_after_waitlisted_delivery()
+    {
+        var (w, inst, _, approved, waitlisted) = await AllocatedDayAsync();
+        using var _w = w;
+        Assert.True((await w.Delivery.DeliverAsync(inst.Id, waitlisted, "staff")).Succeeded);
+        var result = await w.Delivery.DeliverAsync(inst.Id, approved, "staff");
+        Assert.False(result.Succeeded);
+        Assert.Contains("yemek kalmadı", result.Error);
+        Assert.Equal(1, w.Db.MealApplications.Count(a => a.Status == ApplicationStatus.Delivered));
+    }
+
+    [Theory]
+    [InlineData(13, 59)]
+    [InlineData(15, 0)]
+    [InlineData(15, 1)]
+    public async Task Delivery_outside_pickup_window_is_refused_without_scheduler(int hour, int minute)
+    {
+        var (w, inst, _, approved, waitlisted) = await AllocatedDayAsync();
+        using var _w = w;
+        w.SetLocal(Day1, hour, minute);
+        foreach (var id in new[] { approved, waitlisted })
+        {
+            Assert.False((await w.Delivery.GetCandidateAsync(inst.Id, id)).Value!.CanDeliver);
+            Assert.False((await w.Delivery.DeliverAsync(inst.Id, id, "staff")).Succeeded);
+        }
+        Assert.Empty(w.Db.MealApplications.Where(a => a.Status == ApplicationStatus.Delivered));
+    }
+
+    [Fact]
+    public async Task Waitlist_requires_order_and_records_a_reason_when_skipping()
+    {
+        using var w = new TestWorld();
+        var inst = w.AddInstitution();
+        var day = await w.OpenDayAsync(inst, Day1, 1);
+        await w.ApplyAsync(w.AddUser("Approved"), day);
+        var first = await w.ApplyAsync(w.AddUser("First"), day);
+        var second = await w.ApplyAsync(w.AddUser("Second"), day);
+        w.SetLocal(Day1, 14);
+        await w.Distribution.ProcessDueAsync();
+
+        Assert.False((await w.Delivery.DeliverAsync(inst.Id, second, "staff")).Succeeded);
+        Assert.False((await w.Delivery.SkipWaitlistedAsync(inst.Id, first, " ")).Succeeded);
+        var other = w.AddInstitution("Other");
+        Assert.False((await w.Delivery.SkipWaitlistedAsync(other.Id, first, "Çağrıldığında gelmedi")).Succeeded);
+        Assert.True((await w.Delivery.SkipWaitlistedAsync(inst.Id, first, "Çağrıldığında gelmedi")).Succeeded);
+        Assert.Equal(ApplicationStatus.Withdrawn, w.Reload(first).Status);
+        Assert.Contains(w.Db.AuditLogs, a => a.Action == AuditActions.WaitlistSkipped
+            && a.EntityId == first.ToString() && a.Details == "Çağrıldığında gelmedi");
+        Assert.Contains(w.Db.PriorityPasses, p => p.SourceApplicationId == first && p.ExpiredAt == null);
+        Assert.True((await w.Delivery.DeliverAsync(inst.Id, second, "staff")).Succeeded);
+    }
+
+    [Fact]
+    public async Task Waitlist_ignores_people_with_an_active_application_elsewhere()
+    {
+        using var w = new TestWorld();
+        var inst = w.AddInstitution();
+        var other = w.AddInstitution("Other");
+        var day = await w.OpenDayAsync(inst, Day1, 1);
+        var otherDay = await w.OpenDayAsync(other, Day1, 1);
+        await w.ApplyAsync(w.AddUser("Approved"), day);
+        var firstUser = w.AddUser("First");
+        await w.ApplyAsync(firstUser, day);
+        var second = await w.ApplyAsync(w.AddUser("Second"), day);
+        w.SetLocal(Day1, 13);
+        await w.Distribution.ProcessDueAsync();
+        // Simulate the active application at a second institution.
+        w.Db.MealApplications.Add(new MealApplication { ApplicantId = firstUser.Id,
+            DistributionDayId = otherDay, DistributionDate = Day1,
+            Status = ApplicationStatus.Approved, CreatedAt = w.Clock.UtcNow, StatusChangedAt = w.Clock.UtcNow });
+        await w.Db.SaveChangesAsync();
+        w.SetLocal(Day1, 14);
+        Assert.True((await w.Delivery.DeliverAsync(inst.Id, second, "staff")).Succeeded);
+    }
+
+    [Fact]
+    public async Task Skipping_is_refused_outside_pickup_and_for_approved_people()
+    {
+        var (w, inst, _, approved, waitlisted) = await AllocatedDayAsync();
+        using var _w = w;
+        Assert.False((await w.Delivery.SkipWaitlistedAsync(inst.Id, approved, "Gelmedi")).Succeeded);
+        w.SetLocal(Day1, 15);
+        Assert.False((await w.Delivery.SkipWaitlistedAsync(inst.Id, waitlisted, "Gelmedi")).Succeeded);
+        Assert.Equal(ApplicationStatus.Waitlisted, w.Reload(waitlisted).Status);
+    }
+
+    [Fact]
     public async Task Delivery_is_refused_after_the_day_is_completed()
     {
         var (w, inst, _, approved, _) = await AllocatedDayAsync();

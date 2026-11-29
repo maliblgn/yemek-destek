@@ -77,7 +77,7 @@
                                     @if (o.HasPriority) { <span class="yd-pill badge-soft-purple" title="Önceki dağıtımda bekleme listesinde kaldınız">Öncelikli</span> }
                                 </div>
                                 <div class="yd-offer-meta">
-                                    <span><i class="bi bi-box-seam" aria-hidden="true"></i> @d.Capacity paket · @o.Applications başvuru</span>
+                                    <span><i class="bi bi-box-seam" aria-hidden="true"></i> Porsiyon: @Display.Capacity(d.Capacity) · @o.Applications başvuru</span>
                                     <span><i class="bi bi-pencil-square" aria-hidden="true"></i> Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</span>
                                     <span><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</span>
                                     <span><i class="bi bi-geo-alt" aria-hidden="true"></i> @d.Institution.District</span>
