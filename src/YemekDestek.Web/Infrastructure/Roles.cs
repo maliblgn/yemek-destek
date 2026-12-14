@@ -20,5 +20,5 @@ public static class AppClaims
 public static class KvkkInfo
 {
     /// <summary>Bump when the privacy notice text changes; consent records keep the version they agreed to.</summary>
-    public const string CurrentVersion = "1.1";
+    public const string CurrentVersion = "1.2";
 }

@@ -41,6 +41,28 @@ public class UtilityTests
     }
 
     [Fact]
+    public void Notification_times_are_relative_within_a_day()
+    {
+        var now = new DateTime(2026, 11, 11, 12, 0, 0, DateTimeKind.Utc);
+        Assert.Equal("Az önce", Display.Relative(now.AddSeconds(-20), now));
+        Assert.Equal("5 dakika önce", Display.Relative(now.AddMinutes(-5), now));
+        Assert.Equal("3 saat önce", Display.Relative(now.AddHours(-3), now));
+        Assert.Equal("15:00", Display.Relative(now.AddDays(-2), now));   // older items sit under a date heading
+
+        var today = new DateOnly(2026, 11, 11);
+        Assert.Equal("Bugün", Display.DayHeading(today, today));
+        Assert.Equal("Dün", Display.DayHeading(today.AddDays(-1), today));
+        Assert.StartsWith("9 Kasım 2026", Display.DayHeading(today.AddDays(-2), today));
+    }
+
+    [Fact]
+    public void Unknown_notification_titles_fall_back_to_a_neutral_style()
+    {
+        Assert.Equal(("bi-check2-circle", "green"), Display.NotificationStyle("Başvurunuz onaylandı"));
+        Assert.Equal(("bi-bell", "blue"), Display.NotificationStyle("Başka bir başlık"));
+    }
+
+    [Fact]
     public void Queue_orders_priority_first_then_by_time()
     {
         var t = new DateTime(2026, 11, 11, 10, 0, 0, DateTimeKind.Utc);

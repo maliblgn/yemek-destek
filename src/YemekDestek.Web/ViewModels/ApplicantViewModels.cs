@@ -35,4 +35,7 @@ public class ApplicantDashboardViewModel
 public class NotificationsViewModel
 {
     public IReadOnlyList<Notification> Items { get; init; } = [];
+    public int UnreadCount { get; init; }
+    public DateTime NowUtc { get; init; }
+    public DateOnly Today { get; init; }
 }

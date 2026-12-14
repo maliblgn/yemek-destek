@@ -190,4 +190,83 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
         Assert.NotNull(user.KvkkConsentAt);
         Assert.Equal(KvkkInfo.CurrentVersion, user.KvkkConsentVersion);
     }
+
+    [Fact]
+    public async Task Visitors_get_the_public_menu_on_the_landing_page()
+    {
+        var html = await factory.NewClient().GetStringAsync("/");
+        Assert.Contains("Kurumunuzu tanıtın", html);
+        Assert.Contains("href=\"/kayit\"", html);
+        Assert.DoesNotContain("Panelim", html);
+    }
+
+    [Fact]
+    public async Task Signed_in_users_are_sent_from_the_landing_page_to_their_own_panel()
+    {
+        await factory.CreateUserAsync("5550005001", Roles.Applicant);
+        var client = factory.NewClient();
+        await LoginAsync(client, "5550005001");
+
+        var landing = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.Redirect, landing.StatusCode);
+        Assert.Equal("/panel", landing.Headers.Location!.OriginalString);
+
+        var panel = await client.GetStringAsync("/panel");
+        Assert.Contains(">Panelim</a>", panel);
+        Assert.DoesNotContain("Kurumunuzu tanıtın", panel);
+        // A title in the three-column public header pushed the account controls onto a second row.
+        Assert.DoesNotContain("yd-topbar-title", panel);
+    }
+
+    [Fact]
+    public async Task Footer_links_follow_the_sign_in_state()
+    {
+        var visitor = await factory.NewClient().GetStringAsync("/nasil-isler");
+        Assert.Contains("yd-footer-links", visitor);
+        Assert.Contains("Şifremi unuttum", visitor);
+        Assert.DoesNotContain(">Hesabım</a>", visitor);
+
+        await factory.CreateUserAsync("5550005002", Roles.Applicant);
+        var client = factory.NewClient();
+        await LoginAsync(client, "5550005002");
+        var member = await client.GetStringAsync("/panel");
+        Assert.Contains("yd-footer-links", member);
+        Assert.Contains(">Hesabım</a>", member);
+        Assert.DoesNotContain("Şifremi unuttum", member);
+    }
+
+    [Fact]
+    public async Task Notifications_page_highlights_unread_once_then_marks_them_read()
+    {
+        var user = await factory.CreateUserAsync("5550005003", Roles.Applicant);
+        await factory.WithDbAsync(async db =>
+        {
+            db.Notifications.Add(new Notification
+            {
+                UserId = user.Id, Title = "Başvurunuz onaylandı", Body = "Teslim kodunuz 123456.", Link = "/panel", CreatedAt = DateTime.UtcNow
+            });
+            return await db.SaveChangesAsync();
+        });
+        var client = factory.NewClient();
+        await LoginAsync(client, "5550005003");
+
+        var first = await client.GetStringAsync("/panel/Notifications");
+        Assert.Contains("is-unread", first);
+        Assert.Contains("bi-check2-circle", first);
+        Assert.Contains("Bugün", first);
+        Assert.Contains("href=\"/panel\"", first);
+
+        var second = await client.GetStringAsync("/panel/Notifications");
+        Assert.DoesNotContain("is-unread", second);
+    }
+
+    [Fact]
+    public async Task Notifications_page_explains_the_empty_state()
+    {
+        await factory.CreateUserAsync("5550005004", Roles.Applicant);
+        var client = factory.NewClient();
+        await LoginAsync(client, "5550005004");
+        var html = await client.GetStringAsync("/panel/Notifications");
+        Assert.Contains("Henüz bildiriminiz yok", html);
+    }
 }

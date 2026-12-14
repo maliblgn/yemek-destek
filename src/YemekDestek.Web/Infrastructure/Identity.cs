@@ -52,6 +52,18 @@ public static class ClaimsPrincipalExtensions
         user.IsInRole(Roles.Admin) ? "Sistem Yöneticisi"
         : user.IsInRole(Roles.Staff) ? user.GetInstitutionName() is { Length: > 0 } n ? $"Görevli · {n}" : "Görevli"
         : "Başvuru Sahibi";
+
+    /// <summary>Where a signed-in user's "home" is; anonymous visitors get the public landing page.</summary>
+    public static string HomeUrl(this ClaimsPrincipal user) =>
+        user.Identity?.IsAuthenticated != true ? "/"
+        : user.IsInRole(Roles.Admin) ? "/yonetim"
+        : user.IsInRole(Roles.Staff) ? "/gorevli"
+        : "/panel";
+
+    public static string HomeLabel(this ClaimsPrincipal user) =>
+        user.IsInRole(Roles.Admin) ? "Yönetim Paneli"
+        : user.IsInRole(Roles.Staff) ? "Görevli Paneli"
+        : "Panelim";
 }
 
 /// <summary>Sends users with a temporary password to the change-password page before anything else.</summary>

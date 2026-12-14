@@ -1,6 +1,6 @@
 # Yemek Destek ve Dağıtım Otomasyonu
 
-Yurt, yemekhane ve benzeri kurumlarda artan yemeklerin ihtiyaç sahiplerine ücretsiz ulaştırılması için başvuru ve dağıtım sistemi. Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü, Topluma Hizmet Uygulamaları dersi projesidir.
+Yurt, yemekhane ve benzeri kurumlarda artan yemeklerin ihtiyaç sahiplerine ücretsiz ulaştırılması için başvuru ve dağıtım sistemi. Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü öğrencilerinin projesidir.
 
 ## Nasıl çalışır
 

@@ -205,8 +205,7 @@ public class AccountController(
     [HttpGet]
     public IActionResult AccessDenied() => View();
 
-    private IActionResult RedirectToHome() =>
-        Redirect(User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : "/panel");
+    private IActionResult RedirectToHome() => Redirect(User.HomeUrl());
 
     private async Task<IActionResult> RedirectToHomeAsync(ApplicationUser user)
     {

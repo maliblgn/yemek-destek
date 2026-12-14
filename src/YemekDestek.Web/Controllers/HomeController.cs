@@ -14,6 +14,9 @@ public class HomeController(AppDbContext db, TimeProvider clock) : Controller
 {
     public async Task<IActionResult> Index()
     {
+        // The landing page is for visitors; once signed in, "home" means the user's own panel.
+        if (User.Identity?.IsAuthenticated == true) return Redirect(User.HomeUrl());
+
         var today = TurkeyTime.Today(clock);
         var now = clock.GetUtcNow().UtcDateTime;
 
