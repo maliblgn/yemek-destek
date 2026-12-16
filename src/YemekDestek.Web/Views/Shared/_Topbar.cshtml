@@ -1,8 +1,10 @@
 @{
     var hasSidebar = ViewData["HasSidebar"] as bool? ?? false;
     var title = ViewData["TopbarTitle"] as string;
-    var homeUrl = User.IsInRole(Roles.Admin) ? "/yonetim" : User.IsInRole(Roles.Staff) ? "/gorevli" : User.Identity?.IsAuthenticated == true ? "/panel" : "/";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var homeUrl = User.HomeUrl();
     var path = Context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() ?? "";
+    var onHome = path.StartsWith(homeUrl);
 }
 <header class="yd-topbar @(hasSidebar ? "has-sidebar" : "has-public-nav")">
     @if (hasSidebar)
@@ -18,18 +20,24 @@
             <span class="yd-brand-sub">Bir tabak, bir destek.</span>
         </span>
     </a>
-    @if (title is not null)
+    @* The public header is a three-column grid (brand, menu, actions); a title would add a fourth item and wrap. *@
+    @if (title is not null && hasSidebar)
     {
         <div class="yd-topbar-title">@title</div>
     }
     @if (!hasSidebar)
     {
         <nav id="public-navigation" class="yd-public-nav" aria-label="Ana menü">
-            <a href="/" class="@(path == "" ? "active" : "")" aria-current="@(path == "" ? "page" : null)">Ana sayfa</a>
-            <a href="/nasil-isler" class="@(path == "/nasil-isler" ? "active" : "")" aria-current="@(path == "/nasil-isler" ? "page" : null)">Nasıl İşler?</a>
-            <a href="/kurum-basvurusu" class="@(path.StartsWith("/kurum-basvurusu") ? "active" : "")" aria-current="@(path.StartsWith("/kurum-basvurusu") ? "page" : null)">Kurumunuzu tanıtın <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-            @if (User.Identity?.IsAuthenticated != true)
+            @if (signedIn)
             {
+                <a href="@homeUrl" class="@(onHome ? "active" : "")" aria-current="@(onHome ? "page" : null)">@User.HomeLabel()</a>
+                <a href="/nasil-isler" class="@(path == "/nasil-isler" ? "active" : "")" aria-current="@(path == "/nasil-isler" ? "page" : null)">Nasıl İşler?</a>
+            }
+            else
+            {
+                <a href="/" class="@(path == "" ? "active" : "")" aria-current="@(path == "" ? "page" : null)">Ana sayfa</a>
+                <a href="/nasil-isler" class="@(path == "/nasil-isler" ? "active" : "")" aria-current="@(path == "/nasil-isler" ? "page" : null)">Nasıl İşler?</a>
+                <a href="/kurum-basvurusu" class="@(path.StartsWith("/kurum-basvurusu") ? "active" : "")" aria-current="@(path.StartsWith("/kurum-basvurusu") ? "page" : null)">Kurumunuzu tanıtın <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                 <a class="yd-mobile-login" href="/giris"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Giriş Yap</a>
             }
         </nav>
@@ -38,7 +46,7 @@
         <button type="button" class="yd-theme-toggle" data-theme-toggle aria-label="Koyu temaya geç" aria-pressed="false" title="Koyu temaya geç">
             <i class="bi bi-moon" aria-hidden="true"></i>
         </button>
-        @if (User.Identity?.IsAuthenticated == true)
+        @if (signedIn)
         {
             <div class="yd-user">
                 <div class="yd-user-name">@User.GetFullName()</div>

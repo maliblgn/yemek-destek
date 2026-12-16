@@ -282,7 +282,7 @@ body:has(> .yd-footer) > .yd-topbar, body > .yd-footer { flex-shrink: 0; }
 .btn-yellow:hover, .btn-yellow:focus { background: var(--yd-yellow-600); border-color: var(--yd-yellow-600); color: #1f2430; }
 .btn-navy { background: var(--yd-navy); border-color: var(--yd-navy); color: #fff; }
 .btn-navy:hover { background: var(--yd-navy-700); color: #fff; }
-.btn-outline-soft { border: 1px solid var(--yd-border-strong); background: #fff; color: var(--yd-text); }
+.btn-outline-soft { border: 1px solid var(--yd-border-strong); background: var(--yd-surface); color: var(--yd-text); }
 .btn-outline-soft:hover { background: var(--yd-bg); }
 
 /* Forms */
@@ -439,9 +439,35 @@ body:has(.yd-distributions-page) { background: #faf9f5; }
 .yd-step span { font-size: .82rem; color: var(--yd-muted); }
 .yd-section { max-width: 1160px; margin: 0 auto; padding: 40px 20px; }
 .yd-section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
-.yd-footer { border-top: 1px solid var(--yd-border); background: #fff; font-size: .8rem; color: var(--yd-muted); }
-.yd-footer-inner { max-width: 1160px; margin: 0 auto; padding: 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
-.yd-footer a { color: var(--yd-muted); }
+/* Footer: same warm surface and brand language as the header. */
+.yd-footer { border-top: 1px solid #e9ece4; background: #fbfaf5; color: #5f6c63; font-size: .86rem; }
+.yd-footer-inner { max-width: 1160px; margin: 0 auto; padding: 44px 24px 0; }
+.yd-footer-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 2fr); gap: 48px; padding-bottom: 36px; }
+.yd-footer-brand p { max-width: 340px; margin: 14px 0 16px; line-height: 1.6; }
+.yd-footer-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #202c29; }
+.yd-footer-logo .yd-brand-name { font-size: 1.3rem; letter-spacing: -.045em; }
+.yd-footer-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid #efe1b3; border-radius: 999px; background: var(--yd-yellow-50); color: #6d5a1c; font-size: .74rem; font-weight: 600; }
+.yd-footer-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.yd-footer-links h2 { margin: 6px 0 14px; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #3c4a40; }
+.yd-footer-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.yd-footer-links a { position: relative; color: #5f6c63; text-decoration: none; transition: color .2s ease; }
+.yd-footer-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; border-radius: 2px; background: var(--yd-yellow); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+.yd-footer-links a:hover, .yd-footer-links a:focus-visible { color: #202c29; }
+.yd-footer-links a:hover::after, .yd-footer-links a:focus-visible::after { transform: scaleX(1); }
+.yd-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding: 18px 0 22px; border-top: 1px solid #e9ece4; font-size: .76rem; color: #7a867d; }
+html[data-theme="dark"] .yd-footer { background: var(--yd-surface); color: var(--yd-muted); }
+html[data-theme="dark"] :is(.yd-footer-logo, .yd-footer-links h2, .yd-footer-links a:hover, .yd-footer-links a:focus-visible) { color: var(--yd-text); }
+html[data-theme="dark"] .yd-footer-links a { color: var(--yd-muted); }
+html[data-theme="dark"] .yd-footer-badge { border-color: #5a4f2a; color: #e8d59a; }
+html[data-theme="dark"] .yd-footer-bottom { border-color: var(--yd-border); color: var(--yd-subtle); }
+@media (max-width: 767.98px) {
+  .yd-footer-inner { padding: 32px 20px 0; }
+  .yd-footer-top { grid-template-columns: 1fr; gap: 28px; padding-bottom: 28px; }
+  .yd-footer-bottom { flex-direction: column; }
+}
+@media (max-width: 479.98px) {
+  .yd-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
 .yd-prose { max-width: 820px; }
 .yd-prose h2 { font-size: 1.05rem; font-weight: 700; margin-top: 24px; }
 .yd-prose p, .yd-prose li { font-size: .9rem; line-height: 1.65; color: #374151; }
@@ -474,6 +500,45 @@ body:has(.yd-distributions-page) { background: #faf9f5; }
 .yd-notif { padding: 12px 0; border-bottom: 1px solid #eef0f4; }
 .yd-notif:last-child { border-bottom: 0; }
 .yd-notif.unread .yd-notif-title::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--yd-blue); margin-right: 6px; vertical-align: middle; }
+
+/* Applicant notifications page */
+.yd-notifications { max-width: 820px; margin: 0 auto; }
+.yd-notif-group + .yd-notif-group { margin-top: 26px; }
+.yd-notif-day { margin: 0 0 10px; font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--yd-muted); }
+.yd-notif-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.yd-notif-item { position: relative; display: flex; gap: 14px; padding: 16px 18px; background: var(--yd-surface); border: 1px solid var(--yd-border); border-radius: 12px; box-shadow: var(--yd-shadow); }
+.yd-notif-item.is-unread { border-color: #f0d98b; background: linear-gradient(90deg, #fffbea, var(--yd-surface) 55%); }
+.yd-notif-item.is-unread::before { content: ""; position: absolute; left: -1px; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--yd-yellow); }
+.yd-notif-icon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+.yd-notif-icon.tone-green { background: var(--yd-green-50); color: var(--yd-green); }
+.yd-notif-icon.tone-yellow { background: var(--yd-yellow-50); color: #b07d07; }
+.yd-notif-icon.tone-red { background: var(--yd-red-50); color: var(--yd-red); }
+.yd-notif-icon.tone-blue { background: var(--yd-blue-50); color: var(--yd-blue); }
+.yd-notif-content { flex: 1; min-width: 0; }
+.yd-notif-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.yd-notif-item .yd-notif-title { margin: 0; font-size: .95rem; font-weight: 650; color: var(--yd-text); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.yd-notif-item.is-unread .yd-notif-title { font-weight: 750; }
+.yd-notif-new { padding: 2px 8px; border-radius: 999px; background: var(--yd-yellow); color: #2d382d; font-size: .66rem; font-weight: 700; letter-spacing: .03em; }
+.yd-notif-head time { flex-shrink: 0; font-size: .76rem; color: var(--yd-subtle); white-space: nowrap; }
+.yd-notif-body { margin: 6px 0 0; font-size: .87rem; line-height: 1.55; color: #4b5260; overflow-wrap: anywhere; }
+.yd-notif-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: .8rem; font-weight: 600; color: #8a6300; text-decoration: none; }
+.yd-notif-link:hover { color: #5c4200; }
+.yd-notif-link i { transition: transform .2s ease; }
+.yd-notif-link:hover i { transform: translateX(3px); }
+.yd-notif-footnote { margin: 22px 0 0; text-align: center; font-size: .76rem; color: var(--yd-subtle); }
+.yd-notif-empty { text-align: center; padding: 48px 24px; }
+.yd-notif-empty-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; background: var(--yd-yellow-50); color: #b07d07; }
+.yd-notif-empty h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+.yd-notif-empty p { max-width: 460px; margin: 0 auto 20px; font-size: .88rem; line-height: 1.6; color: var(--yd-muted); }
+html[data-theme="dark"] .yd-notif-item.is-unread { border-color: #5a4f2a; background: linear-gradient(90deg, #2d2a1c, var(--yd-surface) 55%); }
+html[data-theme="dark"] .yd-notif-body { color: var(--yd-muted); }
+html[data-theme="dark"] .yd-notif-link { color: #e8c65d; }
+html[data-theme="dark"] .yd-notif-icon.tone-yellow, html[data-theme="dark"] .yd-notif-empty-icon { color: #e8c65d; }
+@media (max-width: 575.98px) {
+  .yd-notif-item { padding: 14px; gap: 12px; }
+  .yd-notif-icon { flex-basis: 36px; width: 36px; height: 36px; font-size: 1rem; }
+  .yd-notif-head { flex-direction: column; gap: 2px; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 991.98px) {

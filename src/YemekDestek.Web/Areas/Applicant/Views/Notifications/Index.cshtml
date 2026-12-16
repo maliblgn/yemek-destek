@@ -1,32 +1,68 @@
 @model NotificationsViewModel
 @{
     ViewData["Title"] = "Bildirimler";
+    var groups = Model.Items.GroupBy(n => DateOnly.FromDateTime(TurkeyTime.ToLocal(n.CreatedAt)));
 }
-<div class="yd-page-head">
-    <div>
-        <h1 class="yd-page-title">Bildirimler</h1>
-        <p class="yd-page-sub">Son 50 bildirim</p>
+<div class="yd-notifications">
+    <div class="yd-page-head">
+        <div>
+            <h1 class="yd-page-title">Bildirimler</h1>
+            <p class="yd-page-sub">
+                @if (Model.UnreadCount > 0)
+                {
+                    <span class="yd-pill badge-soft-yellow">@Model.UnreadCount yeni</span>
+                    <span class="ms-1">Başvuru sonuçlarınız ve dağıtım değişiklikleri</span>
+                }
+                else
+                {
+                    <span>Başvuru sonuçlarınız ve dağıtım değişiklikleri</span>
+                }
+            </p>
+        </div>
+        <a class="btn btn-outline-soft" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Panelim</a>
     </div>
-    <a class="btn btn-outline-soft" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Panelim</a>
-</div>
-<div class="yd-card" style="max-width:820px">
-    <div class="yd-card-body">
-        @if (Model.Items.Count == 0)
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="yd-card yd-notif-empty">
+            <span class="yd-notif-empty-icon" aria-hidden="true"><i class="bi bi-bell"></i></span>
+            <h2>Henüz bildiriminiz yok</h2>
+            <p>Bir dağıtıma başvurduğunuzda sonucu burada görürsünüz: yemeğiniz ayrıldığında teslim kodunuz, kontenjan dolduğunda bekleme sıranız, dağıtım iptal olursa nedeni.</p>
+            <a class="btn btn-yellow" asp-controller="Dashboard" asp-action="Index">Açık dağıtımlara göz at</a>
+        </div>
+    }
+    else
+    {
+        @foreach (var group in groups)
         {
-            <div class="yd-empty py-3">
-                <div class="yd-empty-icon"><i class="bi bi-bell" aria-hidden="true"></i></div>
-                <div class="yd-empty-text">Henüz bildiriminiz yok.</div>
-            </div>
+            <section class="yd-notif-group" aria-labelledby="day-@group.Key.DayNumber">
+                <h2 class="yd-notif-day" id="day-@group.Key.DayNumber">@Display.DayHeading(group.Key, Model.Today)</h2>
+                <ul class="yd-notif-list">
+                    @foreach (var n in group)
+                    {
+                        var (icon, tone) = Display.NotificationStyle(n.Title);
+                        var link = n.Link is { Length: > 1 } l && l.StartsWith('/') && !l.StartsWith("//") && !l.StartsWith("/panel/Notifications", StringComparison.OrdinalIgnoreCase) ? l : null;
+                        <li class="yd-notif-item @(n.IsRead ? "" : "is-unread")">
+                            <span class="yd-notif-icon tone-@tone" aria-hidden="true"><i class="bi @icon"></i></span>
+                            <div class="yd-notif-content">
+                                <div class="yd-notif-head">
+                                    <h3 class="yd-notif-title">
+                                        @n.Title
+                                        @if (!n.IsRead) { <span class="yd-notif-new">Yeni</span> }
+                                    </h3>
+                                    <time datetime="@n.CreatedAt.ToString("o")" title="@TurkeyTime.FormatDateTime(n.CreatedAt)">@Display.Relative(n.CreatedAt, Model.NowUtc)</time>
+                                </div>
+                                <p class="yd-notif-body">@n.Body</p>
+                                @if (link is not null)
+                                {
+                                    <a class="yd-notif-link" href="@link">Panelde görüntüle <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
         }
-        @foreach (var n in Model.Items)
-        {
-            <div class="yd-notif @(n.IsRead ? "" : "unread")">
-                <div class="d-flex justify-content-between gap-2">
-                    <div class="yd-notif-title fw-semibold small">@n.Title</div>
-                    <div class="small text-muted text-nowrap">@TurkeyTime.FormatDateTime(n.CreatedAt)</div>
-                </div>
-                <div class="small mt-1">@n.Body</div>
-            </div>
-        }
-    </div>
+        <p class="yd-notif-footnote">Son 50 bildirim gösterilir. Okunmamış bildirimler bu sayfayı açtığınızda okundu olarak işaretlenir.</p>
+    }
 </div>

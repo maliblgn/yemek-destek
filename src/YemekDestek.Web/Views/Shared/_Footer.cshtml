@@ -1,0 +1,62 @@
+@inject TimeProvider Clock
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var year = TurkeyTime.NowLocal(Clock).Year;
+}
+<footer class="yd-footer">
+    <div class="yd-footer-inner">
+        <div class="yd-footer-top">
+            <div class="yd-footer-brand">
+                <a class="yd-footer-logo" href="@User.HomeUrl()" aria-label="Yemek Destek ana sayfa">
+                    <img src="~/images/yemek-destek-mark.svg" asp-append-version="true" width="38" height="38" alt="" />
+                    <span class="yd-brand-name">Yemek<span>Destek</span><span class="yd-brand-dot" aria-hidden="true">.</span></span>
+                </a>
+                <p>Yurt ve yemekhanelerde artan yemekleri, ihtiyaç sahiplerine ücretsiz ve düzenli biçimde ulaştıran başvuru ve dağıtım sistemi.</p>
+                <span class="yd-footer-badge"><i class="bi bi-mortarboard" aria-hidden="true"></i> Selçuk Üniversitesi öğrenci projesi</span>
+            </div>
+            <nav class="yd-footer-links" aria-label="Alt menü">
+                <div>
+                    <h2>Platform</h2>
+                    <ul>
+                        @if (signedIn)
+                        {
+                            <li><a href="@User.HomeUrl()">@User.HomeLabel()</a></li>
+                        }
+                        else
+                        {
+                            <li><a href="/">Bugünkü dağıtımlar</a></li>
+                            <li><a href="/kayit">Kayıt ol</a></li>
+                        }
+                        <li><a href="/nasil-isler">Nasıl işler?</a></li>
+                        <li><a href="/kurum-basvurusu">Kurum başvurusu</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2>Destek</h2>
+                    <ul>
+                        @if (signedIn)
+                        {
+                            <li><a asp-area="" asp-controller="Account" asp-action="Profile">Hesabım</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-area="" asp-controller="Account" asp-action="ForgotPassword">Şifremi unuttum</a></li>
+                        }
+                        <li><a asp-area="" asp-controller="Home" asp-action="Feedback">Geri bildirim</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2>Yasal</h2>
+                    <ul>
+                        <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
+                        <li><a asp-area="" asp-controller="Legal" asp-action="Privacy">Gizlilik ve çerezler</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="yd-footer-bottom">
+            <span>© @year Yemek Destek ve Dağıtım Otomasyonu</span>
+            <span>Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölümü</span>
+        </div>
+    </div>
+</footer>

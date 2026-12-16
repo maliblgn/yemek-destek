@@ -1,4 +1,5 @@
 using YemekDestek.Web.Domain;
+using YemekDestek.Web.Infrastructure;
 
 namespace YemekDestek.Web.Services;
 
@@ -70,4 +71,28 @@ public static class Display
         InstitutionType.Hospital => "Hastane",
         _ => "Diğer"
     };
+
+    /// <summary>Icon and tone for a notification. Keyed on the titles DistributionService sends; anything else gets a neutral bell.</summary>
+    public static (string Icon, string Tone) NotificationStyle(string title) => title switch
+    {
+        "Başvurunuz onaylandı" => ("bi-check2-circle", "green"),
+        "Bekleme listesindesiniz" => ("bi-hourglass-split", "yellow"),
+        "Dağıtım iptal edildi" => ("bi-x-octagon", "red"),
+        "Yemek teslim alınmadı" => ("bi-exclamation-circle", "red"),
+        _ => ("bi-bell", "blue")
+    };
+
+    public static string Relative(DateTime utc, DateTime nowUtc)
+    {
+        var elapsed = nowUtc - utc;
+        if (elapsed < TimeSpan.FromMinutes(1)) return "Az önce";
+        if (elapsed < TimeSpan.FromHours(1)) return $"{(int)elapsed.TotalMinutes} dakika önce";
+        if (elapsed < TimeSpan.FromHours(24)) return $"{(int)elapsed.TotalHours} saat önce";
+        return TurkeyTime.FormatTime(utc);
+    }
+
+    public static string DayHeading(DateOnly day, DateOnly today) =>
+        day == today ? "Bugün"
+        : day == today.AddDays(-1) ? "Dün"
+        : day.ToString("d MMMM yyyy, dddd");
 }
