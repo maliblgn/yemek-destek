@@ -44,7 +44,7 @@ hr { border-color: var(--yd-border); opacity: 1; }
   border-radius: var(--yd-radius-sm); font-weight: 600;
   transition: background-color var(--yd-duration) ease-out, border-color var(--yd-duration) ease-out, color var(--yd-duration) ease-out, box-shadow var(--yd-duration) ease-out;
 }
-.btn-sm { min-height: 36px; font-size: var(--yd-fs-sm); }
+.btn-sm { min-height: var(--yd-target); font-size: var(--yd-fs-sm); }
 .btn-lg { min-height: 52px; font-size: var(--yd-fs-md); border-radius: var(--yd-radius); }
 .btn:disabled, .btn.disabled { opacity: .6; }
 .btn-yellow { background: var(--yd-yellow); border-color: var(--yd-yellow); color: var(--yd-on-yellow); font-weight: 700; }
@@ -56,6 +56,7 @@ hr { border-color: var(--yd-border); opacity: 1; }
 .btn-outline-soft { border: 1px solid var(--yd-border-strong); background: var(--yd-surface); color: var(--yd-text); }
 .btn-outline-soft:hover, .btn-outline-soft:focus-visible, .btn-outline-soft:active { background: var(--yd-surface-2) !important; border-color: var(--yd-border-strong) !important; color: var(--yd-text) !important; }
 .btn-outline-danger { --bs-btn-color: var(--yd-danger); --bs-btn-border-color: var(--yd-danger-border); --bs-btn-hover-bg: var(--yd-danger-bg); --bs-btn-hover-color: var(--yd-danger); --bs-btn-hover-border-color: var(--yd-danger); --bs-btn-active-bg: var(--yd-danger-bg); --bs-btn-active-color: var(--yd-danger); }
+.btn-outline-success { --bs-btn-color: var(--yd-success); --bs-btn-border-color: var(--yd-success-border); --bs-btn-hover-bg: var(--yd-success-bg); --bs-btn-hover-color: var(--yd-success); --bs-btn-hover-border-color: var(--yd-success); --bs-btn-active-bg: var(--yd-success-bg); --bs-btn-active-color: var(--yd-success); }
 .btn-link { color: var(--yd-link); }
 .btn-close { width: 1em; height: 1em; padding: .9em; }
 html[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
@@ -99,3 +100,4 @@ html[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightnes
   body { background: #fff; color: #000; }
   .no-print { display: none !important; }
 }
+code { color: var(--yd-accent); font-size: .9em; }

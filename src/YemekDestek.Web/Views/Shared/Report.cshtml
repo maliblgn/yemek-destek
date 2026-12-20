@@ -47,15 +47,15 @@
 </form>
 
 <div class="row g-3 mb-3">
-    <div class="col-6 col-xl-3"><div class="yd-stat tone-blue"><div class="yd-stat-label">Dağıtım günü</div><div class="yd-stat-value">@s.Days</div><div class="yd-stat-hint">Toplam kontenjan @s.Capacity.ToString("N0")</div></div></div>
-    <div class="col-6 col-xl-3"><div class="yd-stat"><div class="yd-stat-label">Başvuru</div><div class="yd-stat-value">@s.Applications.ToString("N0")</div><div class="yd-stat-hint">@s.UniqueApplicants.ToString("N0") farklı kişi</div></div></div>
-    <div class="col-6 col-xl-3"><div class="yd-stat tone-green"><div class="yd-stat-label">İsraftan kurtarılan porsiyon</div><div class="yd-stat-value">@s.Delivered.ToString("N0")</div><div class="yd-stat-hint">Teslim oranı: %@((s.DeliveryRate * 100).ToString("0"))</div></div></div>
-    <div class="col-6 col-xl-3"><div class="yd-stat tone-red"><div class="yd-stat-label">Gelmeyen / bekleme</div><div class="yd-stat-value">@s.NoShow / @s.Waitlisted</div><div class="yd-stat-hint">Onaylanıp alınmayan / kontenjan dışı kalan</div></div></div>
+    <div class="col-6 col-xl-3"><div class="yd-stat tone-yellow"><div class="yd-stat-top"><div class="yd-stat-label">Dağıtım günü</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-calendar3"></i></span></div><div class="yd-stat-value">@s.Days</div><div class="yd-stat-hint">Toplam kontenjan @s.Capacity.ToString("N0")</div></div></div>
+    <div class="col-6 col-xl-3"><div class="yd-stat tone-blue"><div class="yd-stat-top"><div class="yd-stat-label">Başvuru</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-people"></i></span></div><div class="yd-stat-value">@s.Applications.ToString("N0")</div><div class="yd-stat-hint">@s.UniqueApplicants.ToString("N0") farklı kişi</div></div></div>
+    <div class="col-6 col-xl-3"><div class="yd-stat tone-green"><div class="yd-stat-top"><div class="yd-stat-label">İsraftan kurtarılan porsiyon</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-recycle"></i></span></div><div class="yd-stat-value">@s.Delivered.ToString("N0")</div><div class="yd-stat-hint">Teslim oranı: %@((s.DeliveryRate * 100).ToString("0"))</div></div></div>
+    <div class="col-6 col-xl-3"><div class="yd-stat tone-red"><div class="yd-stat-top"><div class="yd-stat-label">Gelmeyen / bekleme</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-person-x"></i></span></div><div class="yd-stat-value">@s.NoShow / @s.Waitlisted</div><div class="yd-stat-hint">Onaylanıp alınmayan / kontenjan dışı kalan</div></div></div>
 </div>
 
 <div class="yd-card mb-3">
     <div class="yd-card-head"><h2 class="yd-card-title">Günlük dağılım</h2></div>
-    <div class="yd-card-body"><div style="height:260px"><canvas data-chart="@chart" role="img" aria-label="Seçilen dönemde günlük kontenjan, başvuru ve teslim grafiği"></canvas></div></div>
+    <div class="yd-card-body"><div class="yd-chart-box"><canvas data-chart="@chart" role="img" aria-label="Seçilen dönemde günlük kontenjan, başvuru ve teslim grafiği"></canvas></div></div>
 </div>
 
 <div class="yd-card">
@@ -67,8 +67,8 @@
     else
     {
         <div class="table-responsive">
-            <table class="yd-table">
-                <thead><tr><th>Tarih</th>@if (Model.Institutions is not null) { <th>Kurum</th> }<th>Durum</th><th class="text-end">Kontenjan</th><th class="text-end">Başvuru</th><th class="text-end">Onay</th><th class="text-end">Teslim</th><th class="text-end">Gelmedi</th><th class="text-end">Bekleme</th></tr></thead>
+            <table class="yd-table yd-table-stack">
+                <thead><tr><th scope="col">Tarih</th>@if (Model.Institutions is not null) { <th scope="col">Kurum</th> }<th scope="col">Durum</th><th scope="col" class="text-end">Kontenjan</th><th scope="col" class="text-end">Başvuru</th><th scope="col" class="text-end">Onay</th><th scope="col" class="text-end">Teslim</th><th scope="col" class="text-end">Gelmedi</th><th scope="col" class="text-end">Bekleme</th></tr></thead>
                 <tbody>
                     @foreach (var r in s.Rows)
                     {
