@@ -1,25 +1,25 @@
 @model IReadOnlyList<InstitutionStatusRow>
 <div class="table-responsive">
-    <table class="yd-table">
+    <table class="yd-table yd-table-stack">
         <thead>
-            <tr><th>Kurum</th><th>Durum</th><th>Saatler</th><th class="text-end">Kontenjan</th><th class="text-end">Başvuru</th><th style="min-width:160px">Teslim</th><th class="text-end">Bekleme</th></tr>
+            <tr><th scope="col">Kurum</th><th scope="col">Durum</th><th scope="col">Saatler</th><th scope="col" class="text-end">Kontenjan</th><th scope="col" class="text-end">Başvuru</th><th scope="col" style="min-width:160px">Teslim</th><th scope="col" class="text-end">Bekleme</th></tr>
         </thead>
         <tbody>
             @foreach (var r in Model)
             {
                 <tr>
-                    <td class="fw-semibold">
+                    <td class="fw-semibold yd-cell-title">
                         @r.Name
                         @if (r.StaffCount == 0)
                         {
-                            <div class="small text-danger fw-normal">Görevli tanımlı değil</div>
+                            <div class="small text-danger fw-normal"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Görevli tanımlı değil</div>
                         }
                     </td>
                     @if (r.Today is DistributionDay d)
                     {
                         var pct = d.Capacity == 0 ? 0 : Math.Min(100, r.Delivered * 100 / d.Capacity);
                         <td><span class="yd-pill @Display.Badge(r.Phase!.Value)">@Display.Phase(r.Phase.Value)</span></td>
-                        <td class="small text-nowrap">B: @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)<br />T: @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</td>
+                        <td class="small text-nowrap">Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)<br />Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</td>
                         <td class="text-end">@Display.Capacity(d.Capacity)</td>
                         <td class="text-end">@r.Applications</td>
                         <td>
@@ -29,7 +29,7 @@
                             }
                             else
                             {
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2 yd-progress-row">
                                 <div class="yd-progress flex-grow-1" role="progressbar" aria-valuenow="@r.Delivered" aria-valuemin="0" aria-valuemax="@d.Capacity" aria-label="Teslim ilerlemesi"><span style="width:@(pct)%"></span></div>
                                 <span class="small text-nowrap">@r.Delivered/@d.Capacity</span>
                             </div>

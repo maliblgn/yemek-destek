@@ -34,30 +34,30 @@
 
 @if (d.Status == DistributionStatus.Cancelled)
 {
-    <div class="yd-note danger mb-3"><div class="yd-note-title">Bu dağıtım iptal edildi</div>@d.CancelReason</div>
+    <div class="yd-note danger mb-3"><i class="bi bi-x-octagon yd-note-icon" aria-hidden="true"></i><div><div class="yd-note-title">Bu dağıtım iptal edildi</div>@d.CancelReason</div></div>
 }
 else if (Model.Phase == DistributionPhase.AwaitingCapacity)
 {
-    <div class="yd-note warn mb-3"><div class="yd-note-title">Porsiyon sayısı bekleniyor</div>Başvurular kapandı. Porsiyon sayısını girince sistem sıralamayı yapacak; henüz kimse onaylanmadı.</div>
+    <div class="yd-note warn mb-3"><i class="bi bi-hourglass-split yd-note-icon" aria-hidden="true"></i><div><div class="yd-note-title">Porsiyon sayısı bekleniyor</div>Başvurular kapandı. Porsiyon sayısını girince sistem sıralamayı yapacak; henüz kimse onaylanmadı.</div></div>
 }
 else if (Model.Phase == DistributionPhase.AwaitingAllocation)
 {
-    <div class="yd-note warn mb-3"><div class="yd-note-title">Sıralama yapılıyor</div>Başvuru süresi doldu; sıralama birkaç saniye içinde otomatik yapılır. Sayfayı yenileyin.</div>
+    <div class="yd-note warn mb-3"><i class="bi bi-arrow-repeat yd-note-icon" aria-hidden="true"></i><div><div class="yd-note-title">Sıralama yapılıyor</div>Başvuru süresi doldu; sıralama birkaç saniye içinde otomatik yapılır. Sayfayı yenileyin.</div></div>
 }
 
 <div class="row g-3 mb-3">
-    <div class="col-6 col-lg-3"><div class="yd-stat tone-blue"><div class="yd-stat-label">Kontenjan</div><div class="yd-stat-value">@Display.Capacity(d.Capacity)</div><div class="yd-stat-hint">Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</div></div></div>
-    <div class="col-6 col-lg-3"><div class="yd-stat"><div class="yd-stat-label">Başvuru</div><div class="yd-stat-value">@Model.Active</div><div class="yd-stat-hint">Onaylanan: @Model.Approved</div></div></div>
-    <div class="col-6 col-lg-3"><div class="yd-stat tone-green"><div class="yd-stat-label">Teslim edilen</div><div class="yd-stat-value">@Model.Delivered</div><div class="yd-stat-hint">Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</div></div></div>
-    <div class="col-6 col-lg-3"><div class="yd-stat tone-red"><div class="yd-stat-label">Bekleme listesi</div><div class="yd-stat-value">@Model.Waitlisted</div><div class="yd-stat-hint">Sonraki dağıtımda öncelikli</div></div></div>
+    <div class="col-6 col-lg-3"><div class="yd-stat tone-yellow"><div class="yd-stat-top"><div class="yd-stat-label">Kontenjan</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span></div><div class="yd-stat-value">@Display.Capacity(d.Capacity)</div><div class="yd-stat-hint">Başvuru @TurkeyTime.FormatTime(d.ApplicationOpensAt)–@TurkeyTime.FormatTime(d.ApplicationClosesAt)</div></div></div>
+    <div class="col-6 col-lg-3"><div class="yd-stat tone-blue"><div class="yd-stat-top"><div class="yd-stat-label">Başvuru</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-people"></i></span></div><div class="yd-stat-value">@Model.Active</div><div class="yd-stat-hint">Onaylanan: @Model.Approved</div></div></div>
+    <div class="col-6 col-lg-3"><div class="yd-stat tone-green"><div class="yd-stat-top"><div class="yd-stat-label">Teslim edilen</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-bag-check"></i></span></div><div class="yd-stat-value">@Model.Delivered</div><div class="yd-stat-hint">Teslim @TurkeyTime.FormatTime(d.PickupStartsAt)–@TurkeyTime.FormatTime(d.PickupEndsAt)</div></div></div>
+    <div class="col-6 col-lg-3"><div class="yd-stat tone-red"><div class="yd-stat-top"><div class="yd-stat-label">Bekleme listesi</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span></div><div class="yd-stat-value">@Model.Waitlisted</div><div class="yd-stat-hint">Sonraki dağıtımda öncelikli</div></div></div>
 </div>
 
 @if (d.Status == DistributionStatus.Scheduled)
 {
-    <form method="post" asp-action="SetCapacity" asp-route-id="@d.Id" class="yd-note mb-3">
+    <form method="post" asp-action="SetCapacity" asp-route-id="@d.Id" class="yd-capacity-form mb-3">
         <label for="confirmedCapacity" class="form-label">Porsiyon sayısını bildir</label>
-        <div class="d-flex flex-wrap gap-2"><input id="confirmedCapacity" name="capacity" type="number" min="1" max="5000" required class="form-control w-auto" value="@(d.Capacity > 0 ? d.Capacity : (int?)null)" placeholder="Örn. 30" /><button type="submit" class="btn btn-yellow">Kaydet</button></div>
-        <p class="small text-muted mb-0 mt-2">Başvuru süresi dolduysa kayıt sonrası sıralama yapılır. Teslim süresi bitmiş dağıtımlara porsiyon girilemez.</p>
+        <div class="d-flex flex-wrap gap-2"><input id="confirmedCapacity" name="capacity" type="number" min="1" max="5000" required aria-describedby="capacityHelp" class="form-control w-auto" value="@(d.Capacity > 0 ? d.Capacity : (int?)null)" placeholder="Örn. 30" /><button type="submit" class="btn btn-yellow">Kaydet</button></div>
+        <p id="capacityHelp" class="small text-muted mb-0 mt-2">Başvuru süresi dolduysa kayıt sonrası sıralama yapılır. Teslim süresi bitmiş dağıtımlara porsiyon girilemez.</p>
     </form>
 }
 <div class="yd-card">
@@ -68,6 +68,7 @@ else if (Model.Phase == DistributionPhase.AwaitingAllocation)
     @if (Model.Rows.Count == 0)
     {
         <div class="yd-empty">
+            <div class="yd-empty-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
             <div class="yd-empty-title">Henüz başvuru yok</div>
             <p class="yd-empty-text">Başvurular geldikçe burada sıralanır.</p>
         </div>
@@ -75,8 +76,8 @@ else if (Model.Phase == DistributionPhase.AwaitingAllocation)
     else
     {
         <div class="table-responsive">
-            <table class="yd-table">
-                <thead><tr><th class="text-end">Sıra</th><th>Ad soyad</th><th>Telefon</th><th>Başvuru</th><th>Durum</th><th class="text-end">Gelmeme</th><th class="no-print"></th></tr></thead>
+            <table class="yd-table yd-table-stack">
+                <thead><tr><th scope="col" class="text-end">Sıra</th><th scope="col">Ad soyad</th><th scope="col">Telefon</th><th scope="col">Başvuru</th><th scope="col">Durum</th><th scope="col" class="text-end">Gelmeme</th><th scope="col" class="no-print"><span class="visually-hidden">İşlem</span></th></tr></thead>
                 <tbody>
                     @foreach (var r in Model.Rows)
                     {
@@ -100,7 +101,7 @@ else if (Model.Phase == DistributionPhase.AwaitingAllocation)
                             <td class="text-end no-print">
                                 @if (canDeliver && r.Status is ApplicationStatus.Approved or ApplicationStatus.Waitlisted)
                                 {
-                                    <a class="btn btn-sm @(r.Status == ApplicationStatus.Approved ? "btn-yellow" : "btn-outline-soft")" asp-controller="Delivery" asp-action="Check" asp-route-id="@r.Id">Teslim Et</a>
+                                    <a class="btn @(r.Status == ApplicationStatus.Approved ? "btn-yellow" : "btn-outline-soft")" asp-controller="Delivery" asp-action="Check" asp-route-id="@r.Id">Teslim Et</a>
                                 }
                             </td>
                         </tr>

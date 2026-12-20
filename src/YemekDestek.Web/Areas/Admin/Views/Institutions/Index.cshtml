@@ -12,30 +12,32 @@
 
 @if (Model.Count == 0)
 {
-    <div class="yd-note">
-        <div class="yd-note-title">Henüz kurum yok</div>
-        Dağıtım başlatmak için önce bir kurum ekleyin, ardından <a asp-controller="Staff" asp-action="Index">Personel Yönetimi</a> üzerinden o kuruma görevli tanımlayın.
+    <div class="yd-card yd-empty">
+        <div class="yd-empty-icon" aria-hidden="true"><i class="bi bi-building"></i></div>
+        <div class="yd-empty-title">Henüz kurum yok</div>
+        <p class="yd-empty-text">Dağıtım başlatmak için önce bir kurum ekleyin, ardından Personel Yönetimi'nden o kuruma görevli tanımlayın.</p>
+        <a class="btn btn-yellow" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Kurum ekle</a>
     </div>
 }
 else
 {
     <div class="yd-card">
         <div class="table-responsive">
-            <table class="yd-table">
+            <table class="yd-table yd-table-stack">
                 <thead>
-                    <tr><th>Kurum</th><th>Tür</th><th>Konum</th><th class="text-end">Görevli</th><th class="text-end">Dağıtım günü</th><th>Durum</th><th><span class="visually-hidden">İşlemler</span></th></tr>
+                    <tr><th scope="col">Kurum</th><th scope="col">Tür</th><th scope="col">Konum</th><th scope="col" class="text-end">Görevli</th><th scope="col" class="text-end">Dağıtım günü</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr>
                 </thead>
                 <tbody>
                     @foreach (var i in Model)
                     {
                         <tr>
-                            <td class="fw-semibold">@i.Name</td>
+                            <td class="fw-semibold yd-cell-title">@i.Name</td>
                             <td>@Display.Type(i.Type)</td>
                             <td>@i.District / @i.City</td>
                             <td class="text-end">
                                 @if (i.StaffCount == 0)
                                 {
-                                    <span class="yd-pill badge-soft-red" title="Bu kurumda dağıtımı yönetecek görevli yok">0</span>
+                                    <span class="yd-pill badge-soft-red"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> 0 · görevli yok</span>
                                 }
                                 else
                                 {
@@ -44,7 +46,7 @@ else
                             </td>
                             <td class="text-end">@i.DayCount</td>
                             <td><span class="yd-pill @(i.IsActive ? "badge-soft-green" : "badge-soft-gray")">@(i.IsActive ? "Aktif" : "Pasif")</span></td>
-                            <td class="text-end"><a class="btn btn-sm btn-outline-soft" asp-action="Edit" asp-route-id="@i.Id">Düzenle</a></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-soft" asp-action="Edit" asp-route-id="@i.Id">Düzenle<span class="visually-hidden">: @i.Name</span></a></td>
                         </tr>
                     }
                 </tbody>

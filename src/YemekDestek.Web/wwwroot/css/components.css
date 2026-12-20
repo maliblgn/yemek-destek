@@ -120,7 +120,12 @@
   .yd-table-stack tbody tr:hover { background: transparent; }
   .yd-table-stack td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; border: 0; text-align: right !important; }
   .yd-table-stack td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: var(--yd-fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--yd-muted); text-align: left; }
-  .yd-table-stack td.yd-cell-title { font-weight: 650; text-align: left !important; }
+  .yd-table-stack td:empty { display: none; }
+  .yd-table-stack td.yd-cell-title, .yd-table-stack td:first-child.fw-semibold:not(.text-end) { display: block; padding-top: 4px; font-size: var(--yd-fs-md); font-weight: 700; text-align: left !important; }
+  .yd-table-stack td.yd-cell-title::before, .yd-table-stack td:first-child.fw-semibold:not(.text-end)::before { display: none; }
+  .yd-table-stack td:not([data-label]), .yd-table-stack td[data-label=""] { justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding-top: 8px; white-space: normal; }
+  .yd-table-stack td > .yd-progress-row { flex: 0 1 60%; }
+  .yd-table-stack td .btn { min-height: var(--yd-target); }
 }
 
 /* ---------- Pickup ticket and queue ---------- */
@@ -168,3 +173,5 @@
   transition: background-color var(--yd-duration) ease-out;
 }
 .btn-auth:hover, .btn-auth:focus-visible { background: var(--yd-yellow-hover); color: var(--yd-on-yellow); }
+.yd-inline-target { display: inline-flex; align-items: center; min-height: var(--yd-target); }
+.yd-field:has(.input-validation-error) { border-color: var(--yd-danger); }

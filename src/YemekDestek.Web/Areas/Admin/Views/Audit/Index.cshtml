@@ -25,8 +25,8 @@
 </form>
 <div class="yd-card">
     <div class="table-responsive">
-        <table class="yd-table">
-            <thead><tr><th>Zaman</th><th>Kişi</th><th>İşlem</th><th>Kayıt</th><th>Ayrıntı</th><th>IP</th></tr></thead>
+        <table class="yd-table yd-table-stack">
+            <thead><tr><th scope="col">Zaman</th><th scope="col">Kişi</th><th scope="col">İşlem</th><th scope="col">Kayıt</th><th scope="col">Ayrıntı</th><th scope="col">IP</th></tr></thead>
             <tbody>
                 @foreach (var r in Model.Items)
                 {

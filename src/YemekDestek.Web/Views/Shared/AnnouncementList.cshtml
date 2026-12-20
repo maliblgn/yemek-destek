@@ -26,8 +26,8 @@
     else
     {
         <div class="table-responsive">
-            <table class="yd-table">
-                <thead><tr><th>Başlık</th>@if (isAdmin) { <th>Kapsam</th> }<th>Yayın</th><th>Durum</th><th></th></tr></thead>
+            <table class="yd-table yd-table-stack">
+                <thead><tr><th scope="col">Başlık</th>@if (isAdmin) { <th scope="col">Kapsam</th> }<th scope="col">Yayın</th><th scope="col">Durum</th><th scope="col"></th></tr></thead>
                 <tbody>
                     @foreach (var a in Model)
                     {

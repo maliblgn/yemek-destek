@@ -30,8 +30,8 @@
             else
             {
                 <div class="table-responsive">
-                    <table class="yd-table">
-                        <thead><tr><th>Tarih</th><th>Kurum</th><th>Başvuru saati</th><th class="text-end">Sıra</th><th>Durum</th></tr></thead>
+                    <table class="yd-table yd-table-stack">
+                        <thead><tr><th scope="col">Tarih</th><th scope="col">Kurum</th><th scope="col">Başvuru saati</th><th scope="col" class="text-end">Sıra</th><th scope="col">Durum</th></tr></thead>
                         <tbody>
                             @foreach (var a in Model.Applications)
                             {

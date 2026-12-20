@@ -28,13 +28,13 @@
 <div class="yd-card">
     @if (Model.Items.Count == 0)
     {
-        <div class="yd-empty"><div class="yd-empty-title">Kullanıcı bulunamadı</div></div>
+        <div class="yd-empty"><div class="yd-empty-icon" aria-hidden="true"><i class="bi bi-search"></i></div><div class="yd-empty-title">Kullanıcı bulunamadı</div><p class="yd-empty-text">Arama ifadesini değiştirin veya filtreyi kaldırın.</p><a class="btn btn-outline-soft" asp-action="Index">Filtreyi temizle</a></div>
     }
     else
     {
         <div class="table-responsive">
-            <table class="yd-table">
-                <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Kayıt</th><th class="text-end">Başvuru</th><th class="text-end">Teslim</th><th class="text-end">Gelmedi</th><th>Durum</th><th></th></tr></thead>
+            <table class="yd-table yd-table-stack">
+                <thead><tr><th scope="col">Ad soyad</th><th scope="col">Telefon</th><th scope="col">Kayıt</th><th scope="col" class="text-end">Başvuru</th><th scope="col" class="text-end">Teslim</th><th scope="col" class="text-end">Gelmedi</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">İşlem</span></th></tr></thead>
                 <tbody>
                     @foreach (var u in Model.Items)
                     {
@@ -54,8 +54,8 @@
                                     @u.NoShow
                                 }
                             </td>
-                            <td><span class="yd-pill @(u.IsSuspended ? "badge-soft-red" : "badge-soft-green")">@(u.IsSuspended ? "Askıda" : "Aktif")</span></td>
-                            <td class="text-end"><a class="btn btn-sm btn-outline-soft" asp-action="Details" asp-route-id="@u.Id">Görüntüle</a></td>
+                            <td><span class="yd-pill @(u.IsSuspended ? "badge-soft-red" : "badge-soft-green")"><i class="bi @(u.IsSuspended ? "bi-slash-circle" : "bi-check2-circle")" aria-hidden="true"></i> @(u.IsSuspended ? "Askıda" : "Aktif")</span></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-soft" asp-action="Details" asp-route-id="@u.Id">Görüntüle<span class="visually-hidden">: @u.FullName</span></a></td>
                         </tr>
                     }
                 </tbody>

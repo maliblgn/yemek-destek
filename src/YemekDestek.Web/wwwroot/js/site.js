@@ -69,6 +69,34 @@
     });
   }
 
+  // Stacked tables: on narrow screens each cell shows its column name, taken from the header.
+  document.querySelectorAll("table.yd-table-stack").forEach(function (table) {
+    var labels = Array.from(table.querySelectorAll("thead th")).map(function (th) {
+      if (th.hasAttribute("data-label")) return th.getAttribute("data-label");
+      var hidden = th.querySelector(".visually-hidden");
+      return hidden && hidden.textContent.trim() === th.textContent.trim() ? "" : th.textContent.trim();
+    });
+    table.querySelectorAll("tbody tr").forEach(function (row) {
+      var column = 0;
+      Array.from(row.cells).forEach(function (cell) {
+        if (!cell.hasAttribute("data-label") && labels[column]) cell.setAttribute("data-label", labels[column]);
+        column += cell.colSpan || 1;
+      });
+    });
+  });
+
+  // Tie server-side and unobtrusive validation messages to their fields for screen readers.
+  document.querySelectorAll("[data-valmsg-for]").forEach(function (message, index) {
+    var field = document.getElementsByName(message.getAttribute("data-valmsg-for"))[0];
+    if (!field) return;
+    if (!message.id) message.id = "val-" + index + "-" + field.name.replace(/\W/g, "");
+    var described = (field.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+    if (described.indexOf(message.id) < 0) described.push(message.id);
+    field.setAttribute("aria-describedby", described.join(" "));
+    message.setAttribute("aria-live", "polite");
+    if (message.classList.contains("field-validation-error")) field.setAttribute("aria-invalid", "true");
+  });
+
   // Confirmation for destructive forms: <form data-confirm="...">
   document.querySelectorAll("form[data-confirm]").forEach(function (form) {
     form.addEventListener("submit", function (e) {

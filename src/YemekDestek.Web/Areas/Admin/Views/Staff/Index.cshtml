@@ -30,8 +30,8 @@ else
 {
     <div class="yd-card">
         <div class="table-responsive">
-            <table class="yd-table">
-                <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Kurum</th><th>Son giriş</th><th>Durum</th><th><span class="visually-hidden">İşlemler</span></th></tr></thead>
+            <table class="yd-table yd-table-stack">
+                <thead><tr><th scope="col">Ad soyad</th><th scope="col">Telefon</th><th scope="col">Kurum</th><th scope="col">Son giriş</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
                 <tbody>
                     @foreach (var s in Model)
                     {
@@ -40,7 +40,7 @@ else
                             <td>@PhoneNumber.Format(s.Phone)</td>
                             <td>@(s.Institution ?? "-")</td>
                             <td>@(s.LastLoginAt is DateTime d ? TurkeyTime.FormatDateTime(d) : "Hiç giriş yapmadı")</td>
-                            <td><span class="yd-pill @(s.IsSuspended ? "badge-soft-red" : "badge-soft-green")">@(s.IsSuspended ? "Askıda" : "Aktif")</span></td>
+                            <td><span class="yd-pill @(s.IsSuspended ? "badge-soft-red" : "badge-soft-green")"><i class="bi @(s.IsSuspended ? "bi-slash-circle" : "bi-check2-circle")" aria-hidden="true"></i> @(s.IsSuspended ? "Askıda" : "Aktif")</span></td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-sm btn-outline-soft" asp-action="Edit" asp-route-id="@s.Id">Düzenle</a>
                                 <form method="post" asp-action="ResetPassword" asp-route-id="@s.Id" class="d-inline" data-confirm="@s.FullName için yeni geçici şifre oluşturulacak ve mevcut şifresi geçersiz olacak. Devam edilsin mi?">
