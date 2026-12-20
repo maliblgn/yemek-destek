@@ -1,0 +1,4 @@
+* text=auto
+*.sh text eol=lf
+src/YemekDestek.Web/wwwroot/lib/** linguist-vendored
+src/YemekDestek.Web/Data/Migrations/** linguist-generated

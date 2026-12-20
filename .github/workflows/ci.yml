@@ -32,6 +32,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet restore YemekDestek.slnx
+      - run: dotnet format YemekDestek.slnx --verify-no-changes --no-restore
       - run: dotnet build YemekDestek.slnx --configuration Release --no-restore
       - run: dotnet test YemekDestek.slnx --configuration Release --no-build --logger trx --results-directory TestResults
       - uses: actions/upload-artifact@v4

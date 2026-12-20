@@ -1,0 +1,9 @@
+# Local trial with sample data. Never use this file on a real server.
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+services:
+  web:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Demo__Seed: "true"
+      Demo__Password: ${DEMO_PASSWORD:?DEMO_PASSWORD must be set in .env}
+      HttpsRedirection__Enabled: "false"
