@@ -1,0 +1,170 @@
+/* Reusable components shared by public pages and every panel. */
+
+/* ---------- Cards ---------- */
+.yd-card { background: var(--yd-surface); border: 1px solid var(--yd-border); border-radius: var(--yd-radius-lg); box-shadow: var(--yd-shadow-sm); color: var(--yd-text); }
+.yd-card + .yd-card { margin-top: 16px; }
+.yd-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--yd-border); }
+.yd-card-head > div { min-width: 0; }
+.yd-card-title { margin: 0; font-size: var(--yd-fs-md); font-weight: 700; color: var(--yd-text); overflow-wrap: anywhere; }
+.yd-card-body { padding: 20px; }
+.yd-card-head a:not(.btn) { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; }
+@media (max-width: 575.98px) {
+  .yd-card-head { padding: 14px 16px; }
+  .yd-card-body { padding: 16px; }
+}
+
+/* Section heading inside a page */
+.yd-section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 12px; }
+.yd-section-head h2 { margin: 0; font-size: var(--yd-fs-lg); font-weight: 700; color: var(--yd-text); }
+.yd-section-head p { margin: 0; font-size: var(--yd-fs-sm); color: var(--yd-muted); }
+
+/* ---------- Stat cards ---------- */
+.yd-stat {
+  --tone-ink: var(--yd-text-2); --tone-bg: var(--yd-surface-2);
+  height: 100%; padding: 18px 18px 16px;
+  background: var(--yd-surface); border: 1px solid var(--yd-border); border-radius: var(--yd-radius-lg); box-shadow: var(--yd-shadow-sm);
+}
+.yd-stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.yd-stat-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 10px; background: var(--tone-bg); color: var(--tone-ink); font-size: 1.05rem; }
+.yd-stat-label { margin-bottom: 8px; font-size: var(--yd-fs-sm); font-weight: 600; color: var(--yd-muted); }
+.yd-stat-top .yd-stat-label { margin: 0; }
+.yd-stat-value { font-size: var(--yd-fs-2xl); font-weight: 750; line-height: 1.15; color: var(--yd-text); letter-spacing: -.01em; }
+.yd-stat-unit { margin-left: 2px; font-size: var(--yd-fs-base); font-weight: 500; color: var(--yd-muted); }
+.yd-stat-hint { margin-top: 8px; font-size: var(--yd-fs-xs); color: var(--yd-muted); }
+.yd-stat.tone-blue { --tone-ink: var(--yd-info); --tone-bg: var(--yd-info-bg); }
+.yd-stat.tone-green { --tone-ink: var(--yd-success); --tone-bg: var(--yd-success-bg); }
+.yd-stat.tone-red { --tone-ink: var(--yd-danger); --tone-bg: var(--yd-danger-bg); }
+.yd-stat.tone-yellow { --tone-ink: var(--yd-warning); --tone-bg: var(--yd-warning-bg); }
+.yd-stat.tone-purple { --tone-ink: var(--yd-accent); --tone-bg: var(--yd-accent-bg); }
+.yd-stat.is-primary { background: var(--yd-yellow-50); border-color: var(--yd-yellow-100); }
+@media (max-width: 575.98px) {
+  .yd-stat { padding: 14px; }
+  .yd-stat-value { font-size: var(--yd-fs-xl); }
+  .yd-stat-icon { flex-basis: 32px; width: 32px; height: 32px; }
+}
+
+/* Tone variables, used by notification icons and older markup */
+.tone-blue { --tone: var(--yd-info); }
+.tone-yellow { --tone: var(--yd-warning); }
+.tone-green { --tone: var(--yd-success); }
+.tone-purple { --tone: var(--yd-accent); }
+.tone-red { --tone: var(--yd-danger); }
+
+/* ---------- Pills (status badges): always carry text, never colour alone ---------- */
+.yd-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border: 1px solid transparent; border-radius: var(--yd-radius-pill);
+  font-size: var(--yd-fs-xs); font-weight: 650; line-height: 1.35; white-space: nowrap;
+}
+.yd-pill > i { font-size: .9em; }
+.badge-soft-blue { background: var(--yd-info-bg); color: var(--yd-info); border-color: var(--yd-info-border); }
+.badge-soft-green { background: var(--yd-success-bg); color: var(--yd-success); border-color: var(--yd-success-border); }
+.badge-soft-yellow { background: var(--yd-warning-bg); color: var(--yd-warning); border-color: var(--yd-warning-border); }
+.badge-soft-red { background: var(--yd-danger-bg); color: var(--yd-danger); border-color: var(--yd-danger-border); }
+.badge-soft-purple { background: var(--yd-accent-bg); color: var(--yd-accent); border-color: var(--yd-accent-border); }
+.badge-soft-teal { background: var(--yd-teal-bg); color: var(--yd-teal); border-color: var(--yd-neutral-border); }
+.badge-soft-gray { background: var(--yd-neutral-bg); color: var(--yd-neutral); border-color: var(--yd-neutral-border); }
+
+.yd-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--yd-surface-2); color: var(--yd-text-2); font-size: var(--yd-fs-xs); font-weight: 700; }
+.yd-count.blue { background: var(--yd-info-bg); color: var(--yd-info); }
+.yd-count.red { background: var(--yd-danger-bg); color: var(--yd-danger); }
+.yd-count.green { background: var(--yd-success-bg); color: var(--yd-success); }
+.yd-count.yellow { background: var(--yd-warning-bg); color: var(--yd-warning); }
+
+/* ---------- Notes and empty states ---------- */
+.yd-note {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; border: 1px solid var(--yd-info-border); border-radius: var(--yd-radius);
+  background: var(--yd-info-bg); color: var(--yd-text); font-size: var(--yd-fs-base);
+}
+.yd-note:not(:has(> .yd-note-icon)) { display: block; }
+.yd-note-icon { flex-shrink: 0; font-size: 1.2rem; line-height: 1.3; color: var(--yd-info); }
+.yd-note-title { margin-bottom: 2px; font-weight: 700; }
+.yd-note.warn { background: var(--yd-warning-bg); border-color: var(--yd-warning-border); }
+.yd-note.warn .yd-note-icon { color: var(--yd-warning); }
+.yd-note.danger { background: var(--yd-danger-bg); border-color: var(--yd-danger-border); }
+.yd-note.danger .yd-note-icon { color: var(--yd-danger); }
+.yd-note.success { background: var(--yd-success-bg); border-color: var(--yd-success-border); }
+.yd-note.success .yd-note-icon { color: var(--yd-success); }
+
+.yd-empty { padding: 32px 16px; text-align: center; }
+.yd-empty-icon { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin-bottom: 12px; border-radius: 16px; background: var(--yd-yellow-50); color: var(--yd-amber); font-size: 1.5rem; }
+.yd-empty-title { margin-bottom: 6px; font-size: var(--yd-fs-lg); font-weight: 650; color: var(--yd-text); }
+.yd-empty-text { max-width: 460px; margin-left: auto; margin-right: auto; font-size: var(--yd-fs-base); color: var(--yd-muted); }
+
+/* ---------- Accordion ---------- */
+.yd-acc { background: var(--yd-surface); border: 1px solid var(--yd-border); border-radius: var(--yd-radius); }
+.yd-acc + .yd-acc { margin-top: 12px; }
+.yd-acc > summary {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 20px;
+  list-style: none; cursor: pointer; font-size: var(--yd-fs-base); font-weight: 600; border-radius: var(--yd-radius);
+}
+.yd-acc > summary::-webkit-details-marker { display: none; }
+.yd-acc > summary::after { content: "\F282"; font-family: "bootstrap-icons"; margin-left: auto; color: var(--yd-muted); transition: transform var(--yd-duration) ease-out; }
+.yd-acc[open] > summary::after { transform: rotate(180deg); }
+.yd-acc > summary:hover { background: var(--yd-surface-2); }
+.yd-acc-body { padding: 16px 20px; border-top: 1px solid var(--yd-border); }
+
+/* ---------- Tables ---------- */
+.yd-table { width: 100%; margin: 0; font-size: var(--yd-fs-base); color: var(--yd-text); }
+.yd-table th { padding: 10px 14px; background: var(--yd-surface-2); border-bottom: 1px solid var(--yd-border); font-size: var(--yd-fs-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--yd-muted); white-space: nowrap; }
+.yd-table td { padding: 12px 14px; border-bottom: 1px solid var(--yd-border); vertical-align: middle; }
+.yd-table tr:last-child td { border-bottom: 0; }
+.yd-table tbody tr:hover { background: var(--yd-surface-2); }
+/* Narrow screens: rows become cards. Cells label themselves through data-label. */
+@media (max-width: 767.98px) {
+  .yd-table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .yd-table-stack, .yd-table-stack tbody, .yd-table-stack tr, .yd-table-stack td { display: block; width: 100%; }
+  .yd-table-stack tr { padding: 10px 16px; border-bottom: 1px solid var(--yd-border); }
+  .yd-table-stack tr:last-child { border-bottom: 0; }
+  .yd-table-stack tbody tr:hover { background: transparent; }
+  .yd-table-stack td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; border: 0; text-align: right !important; }
+  .yd-table-stack td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: var(--yd-fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--yd-muted); text-align: left; }
+  .yd-table-stack td.yd-cell-title { font-weight: 650; text-align: left !important; }
+}
+
+/* ---------- Pickup ticket and queue ---------- */
+.yd-ticket { text-align: center; }
+.yd-ticket-qr { width: 260px; max-width: 100%; margin: 0 auto 14px; padding: 14px; border: 1px solid var(--yd-border); border-radius: var(--yd-radius-lg); background: #fff; }
+.yd-ticket-qr svg { display: block; width: 100%; height: auto; }
+.yd-ticket-code { font-family: var(--yd-font-mono); font-size: 2rem; font-weight: 800; letter-spacing: .3em; padding-left: .3em; color: var(--yd-text); }
+.yd-queue-number { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--yd-text); }
+.yd-progress { height: 8px; overflow: hidden; border-radius: 4px; background: var(--yd-surface-2); }
+.yd-progress > span { display: block; height: 100%; background: var(--yd-yellow); }
+
+/* ---------- Delivery result ---------- */
+.yd-scanner { width: 100%; max-width: 420px; aspect-ratio: 1; margin: 0 auto; overflow: hidden; border-radius: var(--yd-radius); background: #10140f; }
+.yd-scanner video { object-fit: cover; }
+.yd-code-input { font-family: var(--yd-font-mono); font-size: 1.8rem; font-weight: 700; letter-spacing: .4em; text-align: center; }
+.yd-result { padding: 20px; border: 2px solid; border-radius: var(--yd-radius); color: var(--yd-text); }
+.yd-result.ok { border-color: var(--yd-success); background: var(--yd-success-bg); }
+.yd-result.bad { border-color: var(--yd-danger); background: var(--yd-danger-bg); }
+.yd-result.warn { border-color: var(--yd-yellow); background: var(--yd-warning-bg); }
+
+/* ---------- Announcements and simple notification lists ---------- */
+.yd-announce + .yd-announce { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--yd-border); }
+.yd-announce-title { font-size: var(--yd-fs-base); font-weight: 650; color: var(--yd-text); }
+.yd-announce-meta { margin-top: 2px; font-size: var(--yd-fs-xs); color: var(--yd-subtle); }
+.yd-announce-body { margin-top: 6px; font-size: var(--yd-fs-base); line-height: 1.55; color: var(--yd-text-2); white-space: pre-line; overflow-wrap: anywhere; }
+.yd-notif { padding: 12px 0; border-bottom: 1px solid var(--yd-border); }
+.yd-notif:last-child { border-bottom: 0; }
+.yd-notif.unread .yd-notif-title::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--yd-yellow); vertical-align: middle; }
+
+/* ---------- Auth fields ---------- */
+.yd-field { display: flex; align-items: stretch; min-height: 48px; overflow: hidden; border: 1px solid var(--yd-border-strong); border-radius: 11px; background: var(--yd-surface-raised); transition: border-color var(--yd-duration) ease-out, box-shadow var(--yd-duration) ease-out; }
+.yd-field:focus-within { border-color: var(--yd-sage); box-shadow: 0 0 0 3px rgba(143, 169, 103, .18); }
+.yd-field-icon, .yd-field-addon { display: flex; align-items: center; justify-content: center; padding: 0 0 0 12px; background: transparent; color: var(--yd-subtle); }
+.yd-field-addon { font-size: var(--yd-fs-base); color: var(--yd-muted); }
+.yd-field input { flex: 1; width: 0; min-width: 0; padding: 12px; border: 0; background: transparent; color: var(--yd-text); font-size: var(--yd-fs-base); }
+.yd-field input::placeholder { color: var(--yd-subtle); opacity: 1; }
+.yd-field input:focus { outline: none; }
+.yd-field .yd-eye { min-width: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--yd-muted); font-size: 1.05rem; }
+.yd-field .yd-eye:focus-visible { outline: 3px solid var(--yd-focus); outline-offset: -4px; border-radius: 8px; }
+.yd-field.input-validation-error { border-color: var(--yd-danger) !important; }
+.btn-auth {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 11px;
+  background: var(--yd-yellow); color: var(--yd-on-yellow); font-size: var(--yd-fs-base); font-weight: 700;
+  transition: background-color var(--yd-duration) ease-out;
+}
+.btn-auth:hover, .btn-auth:focus-visible { background: var(--yd-yellow-hover); color: var(--yd-on-yellow); }

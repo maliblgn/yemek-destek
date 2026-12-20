@@ -16,40 +16,56 @@
     });
   });
 
-  // Mobile sidebar
-  var publicMenuToggle = document.querySelector("[data-public-menu-toggle]");
-  if (publicMenuToggle) {
-    var header = publicMenuToggle.closest(".yd-topbar");
-    var publicNav = document.getElementById(publicMenuToggle.getAttribute("aria-controls"));
-    var mobileHeader = window.matchMedia("(max-width: 1199.98px)");
-    var setPublicMenu = function (open, focusLink) {
-      header.classList.toggle("is-nav-open", open);
-      publicMenuToggle.setAttribute("aria-expanded", String(open));
-      publicMenuToggle.setAttribute("aria-label", open ? "Menüyü kapat" : "Menüyü aç");
-      publicMenuToggle.querySelector("i").className = open ? "bi bi-x-lg" : "bi bi-list";
-      if (open && focusLink) publicNav.querySelector("a").focus();
-    };
-    publicMenuToggle.addEventListener("click", function () {
-      setPublicMenu(publicMenuToggle.getAttribute("aria-expanded") !== "true", true);
-    });
-    document.addEventListener("click", function (event) { if (!header.contains(event.target)) setPublicMenu(false); });
-    header.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && publicMenuToggle.getAttribute("aria-expanded") === "true") {
-        setPublicMenu(false); publicMenuToggle.focus();
+  // Mobile menus (public dropdown and panel sidebar) share one behaviour:
+  // backdrop, Escape and outside click close it, focus moves in on open and back to the toggle on close.
+  var backdrop = document.querySelector("[data-menu-backdrop]");
+  var setupMenu = function (toggle, panel, options) {
+    if (!toggle || !panel) return;
+    var isOpen = function () { return toggle.getAttribute("aria-expanded") === "true"; };
+    var setOpen = function (open, restoreFocus) {
+      if (open === isOpen()) return;
+      options.apply(open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Menüyü kapat" : "Menüyü aç");
+      var icon = toggle.querySelector("i");
+      if (icon) icon.className = open ? "bi bi-x-lg" : "bi bi-list";
+      if (backdrop) backdrop.hidden = !open;
+      if (open) {
+        var first = panel.querySelector("a, button");
+        if (first) first.focus();
+      } else if (restoreFocus) {
+        toggle.focus();
       }
+    };
+    toggle.addEventListener("click", function () { setOpen(!isOpen(), true); });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && isOpen()) setOpen(false, true);
     });
-    header.addEventListener("focusout", function (event) { if (!header.contains(event.relatedTarget)) setPublicMenu(false); });
-    publicNav.addEventListener("click", function (event) { if (event.target.closest("a")) setPublicMenu(false); });
-    mobileHeader.addEventListener("change", function () { setPublicMenu(false); });
+    document.addEventListener("click", function (event) {
+      if (isOpen() && !panel.contains(event.target) && !toggle.contains(event.target)) setOpen(false, false);
+    });
+    panel.addEventListener("focusout", function (event) {
+      if (isOpen() && event.relatedTarget && !panel.contains(event.relatedTarget) && !toggle.contains(event.relatedTarget)) setOpen(false, false);
+    });
+    panel.addEventListener("click", function (event) { if (event.target.closest("a")) setOpen(false, false); });
+    window.matchMedia(options.query).addEventListener("change", function () { setOpen(false, false); });
+  };
+
+  var publicToggle = document.querySelector("[data-public-menu-toggle]");
+  if (publicToggle) {
+    var publicHeader = publicToggle.closest(".yd-topbar");
+    setupMenu(publicToggle, document.getElementById(publicToggle.getAttribute("aria-controls")), {
+      query: "(max-width: 1199.98px)",
+      apply: function (open) { publicHeader.classList.toggle("is-nav-open", open); }
+    });
   }
 
-  // Mobile sidebar
-  var toggle = document.querySelector("[data-sidebar-toggle]");
+  var sidebarToggle = document.querySelector("[data-sidebar-toggle]");
   var sidebar = document.querySelector(".yd-sidebar");
-  if (toggle && sidebar) {
-    toggle.addEventListener("click", function () {
-      var open = sidebar.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", String(open));
+  if (sidebarToggle && sidebar) {
+    setupMenu(sidebarToggle, sidebar, {
+      query: "(max-width: 991.98px)",
+      apply: function (open) { sidebar.classList.toggle("open", open); }
     });
   }
 

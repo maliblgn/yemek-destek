@@ -1,0 +1,196 @@
+/*
+  Design tokens: the single source for colour, type, spacing, radius, shadow and layering.
+  The warm identity (cream canvas, olive ink, yellow accent) applies to every surface.
+  Dark tokens are scoped to screens so printouts always use the light palette.
+*/
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --yd-yellow: #ffc107;
+  --yd-yellow-strong: #ffcc45;
+  --yd-yellow-hover: #ffd25d;
+  --yd-yellow-border: #f2c23f;
+  --yd-yellow-50: #fff8e1;
+  --yd-yellow-100: #fbecc0;
+  --yd-on-yellow: #25382c;
+  --yd-olive: #4a6536;
+  --yd-olive-strong: #344d27;
+  --yd-sage: #798d60;
+  --yd-sage-100: #edf2e6;
+  --yd-amber: #9a6410;
+
+  /* Surfaces and ink */
+  --yd-bg: #faf9f5;
+  --yd-surface: #fffefb;
+  --yd-surface-2: #f4f3ec;
+  --yd-surface-raised: #ffffff;
+  --yd-topbar-bg: rgba(255, 254, 250, .98);
+  --yd-border: #e3e6dc;
+  --yd-border-strong: #cdd4c4;
+  --yd-text: #25382c;
+  --yd-text-2: #3d4e41;
+  --yd-muted: #5a685d;
+  --yd-subtle: #687464;
+  --yd-link: var(--yd-olive);
+  --yd-link-hover: var(--yd-olive-strong);
+  --yd-focus: #8a6a00;
+
+  /* Status: text colour, soft background, border. Each pair meets WCAG AA. */
+  --yd-success: #2e6b3f;
+  --yd-success-bg: #e7f1e3;
+  --yd-success-border: #b9d6b1;
+  --yd-warning: #7a5600;
+  --yd-warning-bg: #fff4d1;
+  --yd-warning-border: #f0d68a;
+  --yd-danger: #a4303a;
+  --yd-danger-bg: #fbe9e7;
+  --yd-danger-border: #efc2bd;
+  --yd-info: #2f5f5a;
+  --yd-info-bg: #e5f0ed;
+  --yd-info-border: #b8d5cf;
+  --yd-accent: #8a4a0c;
+  --yd-accent-bg: #f8e9d4;
+  --yd-accent-border: #e8c99c;
+  --yd-neutral: #4d584e;
+  --yd-neutral-bg: #eef0e8;
+  --yd-neutral-border: #d6dbcd;
+  --yd-teal: #3f5a2a;
+  --yd-teal-bg: #e9efdf;
+
+  /* Charts */
+  --yd-chart-capacity: #4a6536;
+  --yd-chart-applications: #c9d6b5;
+  --yd-chart-delivered: #ffc107;
+  --yd-chart-grid: #ebede4;
+  --yd-chart-text: #5a685d;
+
+  /* Typography: html is 14px, so 1rem = 14px; nothing below 12px. */
+  --yd-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --yd-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --yd-fs-xs: .8572rem;   /* 12px */
+  --yd-fs-sm: .9286rem;   /* 13px */
+  --yd-fs-base: 1rem;     /* 14px */
+  --yd-fs-md: 1.0715rem;  /* 15px */
+  --yd-fs-lg: 1.2143rem;  /* 17px */
+  --yd-fs-xl: 1.4286rem;  /* 20px */
+  --yd-fs-2xl: 1.7143rem; /* 24px */
+  --yd-fs-3xl: 2.2857rem; /* 32px */
+  --yd-fs-4xl: 3rem;      /* 42px */
+  --yd-lh-tight: 1.2;
+  --yd-lh-base: 1.55;
+
+  /* Spacing */
+  --yd-space-1: 4px;
+  --yd-space-2: 8px;
+  --yd-space-3: 12px;
+  --yd-space-4: 16px;
+  --yd-space-5: 20px;
+  --yd-space-6: 24px;
+  --yd-space-7: 32px;
+  --yd-space-8: 48px;
+
+  /* Radius and elevation */
+  --yd-radius-sm: 8px;
+  --yd-radius: 12px;
+  --yd-radius-lg: 16px;
+  --yd-radius-xl: 20px;
+  --yd-radius-pill: 999px;
+  --yd-shadow-sm: 0 1px 2px rgba(35, 52, 38, .04);
+  --yd-shadow: 0 2px 8px rgba(35, 52, 38, .05);
+  --yd-shadow-lg: 0 12px 32px rgba(35, 52, 38, .12);
+
+  /* Layout and layering */
+  --yd-topbar-h: 84px;
+  --yd-sidebar-w: 240px;
+  --yd-target: 40px;
+  --yd-z-backdrop: 1020;
+  --yd-z-sidebar: 1025;
+  --yd-z-topbar: 1030;
+  --yd-z-skip: 2000;
+  --yd-backdrop: rgba(30, 40, 32, .42);
+  --yd-duration: 150ms;
+
+  /* Bootstrap bridge */
+  --bs-body-font-family: var(--yd-font);
+  --bs-body-color: var(--yd-text);
+  --bs-body-bg: var(--yd-bg);
+  --bs-secondary-color: var(--yd-muted);
+  --bs-tertiary-bg: var(--yd-surface-2);
+  --bs-border-color: var(--yd-border);
+  --bs-link-color: var(--yd-link);
+  --bs-link-color-rgb: 74, 101, 54;
+  --bs-link-hover-color: var(--yd-link-hover);
+  --bs-link-hover-color-rgb: 52, 77, 39;
+  --bs-focus-ring-color: rgba(255, 193, 7, .35);
+  --bs-emphasis-color: var(--yd-text);
+}
+
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --yd-yellow-50: #39331e;
+    --yd-yellow-100: #4a4122;
+    --yd-on-yellow: #25382c;
+    --yd-olive: #b6cd97;
+    --yd-olive-strong: #d0e2b8;
+    --yd-sage: #a8bd8d;
+    --yd-sage-100: #2b3727;
+    --yd-amber: #efbc55;
+
+    --yd-bg: #171e1b;
+    --yd-surface: #202923;
+    --yd-surface-2: #29332c;
+    --yd-surface-raised: #263029;
+    --yd-topbar-bg: rgba(28, 36, 31, .98);
+    --yd-border: #354139;
+    --yd-border-strong: #4d5b50;
+    --yd-text: #e5eade;
+    --yd-text-2: #d2dacb;
+    --yd-muted: #b4bfae;
+    --yd-subtle: #9fac99;
+    --yd-focus: #ffcc45;
+
+    --yd-success: #a9d9b3;
+    --yd-success-bg: #1f3a2a;
+    --yd-success-border: #36604a;
+    --yd-warning: #f1d27a;
+    --yd-warning-bg: #3a321a;
+    --yd-warning-border: #6a5a26;
+    --yd-danger: #f4b0aa;
+    --yd-danger-bg: #43262a;
+    --yd-danger-border: #74444a;
+    --yd-info: #a7d3cb;
+    --yd-info-bg: #1f3634;
+    --yd-info-border: #3c625d;
+    --yd-accent: #f0c389;
+    --yd-accent-bg: #3e2e1c;
+    --yd-accent-border: #6d5232;
+    --yd-neutral: #cbd3c4;
+    --yd-neutral-bg: #2c352e;
+    --yd-neutral-border: #46524a;
+    --yd-teal: #c4d9a8;
+    --yd-teal-bg: #2a3826;
+
+    --yd-chart-capacity: #b6cd97;
+    --yd-chart-applications: #4f6346;
+    --yd-chart-delivered: #ffcc45;
+    --yd-chart-grid: #354139;
+    --yd-chart-text: #b4bfae;
+
+    --yd-shadow-sm: none;
+    --yd-shadow: none;
+    --yd-shadow-lg: 0 12px 32px rgba(0, 0, 0, .45);
+    --yd-backdrop: rgba(0, 0, 0, .55);
+
+    --bs-body-color: var(--yd-text);
+    --bs-body-bg: var(--yd-bg);
+    --bs-secondary-color: var(--yd-muted);
+    --bs-tertiary-bg: var(--yd-surface-2);
+    --bs-border-color: var(--yd-border);
+    --bs-link-color-rgb: 182, 205, 151;
+    --bs-link-hover-color-rgb: 208, 226, 184;
+    --bs-emphasis-color: var(--yd-text);
+  }
+}
