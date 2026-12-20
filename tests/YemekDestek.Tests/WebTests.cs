@@ -129,6 +129,26 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task Suspension_is_only_disclosed_after_password_verification()
+    {
+        const string phone = "5550006010";
+        var user = await factory.CreateUserAsync(phone, Roles.Applicant);
+        await factory.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsSuspended, true).SetProperty(u => u.AccessFailedCount, 2)));
+        using var client = factory.NewClient();
+        var wrong = await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Phone"] = phone, ["Password"] = "wrong123", ["__RequestVerificationToken"] = await TokenAsync(client, "/giris")
+        }));
+        var html = await wrong.Content.ReadAsStringAsync();
+        Assert.Contains("Telefon numarası veya şifre hatalı.", html);
+        Assert.DoesNotContain("askıya alınmış", html);
+        var correct = await LoginAsync(client, phone);
+        Assert.Contains("Hesabınız askıya alınmış", await correct.Content.ReadAsStringAsync());
+        Assert.Equal(2, await factory.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id).Select(u => u.AccessFailedCount).SingleAsync()));
+    }
+
+    [Fact]
     public async Task Anonymous_users_are_sent_to_login()
     {
         var response = await factory.NewClient().GetAsync("/panel");
