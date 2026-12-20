@@ -8,7 +8,11 @@
     <div class="yd-distributions-heading">
         <div>
             <h1 id="todayTitle">Bir tabak, <span>bir destek.</span></h1>
-            <p>Bugün Konya'da paylaşılan sofraları keşfet, sana uygun dağıtıma başvur.</p>
+            <p>Bugün katılımcı kurumlarda paylaşılan sofraları keşfet, sana uygun dağıtıma başvur.</p>
+            @if (Model.TotalDelivered > 0)
+            {
+                <p class="yd-impact"><i class="bi bi-heart-fill" aria-hidden="true"></i> Bugüne kadar <strong>@Model.TotalDelivered.ToString("N0")</strong> porsiyon ihtiyaç sahibine ulaştı.</p>
+            }
         </div>
         <span class="yd-today-date"><i class="bi bi-calendar3" aria-hidden="true"></i> @TurkeyTime.FormatDate(Model.Today)</span>
     </div>
@@ -16,15 +20,28 @@
     @if (Model.Institutions.Count == 0)
     {
         <div class="yd-card yd-empty">
+            <div class="yd-empty-icon" aria-hidden="true"><i class="bi bi-building"></i></div>
             <div class="yd-empty-title">Henüz katılımcı kurum yok</div>
             <p class="yd-empty-text">Kurumlar sisteme eklendiğinde dağıtımlar burada görünecek.</p>
-            <a class="btn btn-outline-soft mt-3" href="/nasil-isler">Nasıl işler? <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
+            <a class="btn btn-outline-soft" href="/nasil-isler">Nasıl işler? <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
     }
     else
     {
-        <div class="yd-distribution-grid" data-distributions-url="@Url.Action("DistributionUpdates", "Home")" data-server-time="@Clock.GetUtcNow().UtcDateTime.ToString("O")">
-            @foreach (var i in Model.Institutions)
+        var withDay = Model.Institutions.Where(x => x.Today is not null).ToList();
+        var withoutDay = Model.Institutions.Where(x => x.Today is null).ToList();
+        <div data-distributions-url="@Url.Action("DistributionUpdates", "Home")" data-server-time="@Clock.GetUtcNow().UtcDateTime.ToString("O")">
+            @if (withDay.Count == 0)
+            {
+                <div class="yd-card yd-empty mb-4">
+                    <div class="yd-empty-icon" aria-hidden="true"><i class="bi bi-clock"></i></div>
+                    <div class="yd-empty-title">Bugün henüz dağıtım açılmadı</div>
+                    <p class="yd-empty-text">Kurumlar artan porsiyon belli olunca dağıtım açar. Süreci öğrenmek için nasıl işlediğine göz atın.</p>
+                    <a class="btn btn-outline-soft" href="/nasil-isler">Nasıl işler? <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            }
+            <div class="yd-distribution-grid">
+            @foreach (var i in withDay)
             {
                 <article class="yd-distribution-card" data-day-id="@i.Today?.Id" data-phase="@i.Phase"
                          data-opens-at="@i.Today?.ApplicationOpensAt.ToString("O")" data-closes-at="@i.Today?.ApplicationClosesAt.ToString("O")"
@@ -83,6 +100,22 @@
                                 }
                             }
                 </article>
+            }
+            </div>
+            @if (withoutDay.Count > 0)
+            {
+                <section class="yd-idle-institutions" aria-labelledby="idleTitle">
+                    <h2 id="idleTitle">Bugün dağıtımı olmayan kurumlar</h2>
+                    <ul>
+                        @foreach (var i in withoutDay)
+                        {
+                            <li>
+                                <span class="yd-idle-name">@i.Name</span>
+                                <span class="yd-idle-meta">@Display.Type(i.Type) · @i.District / @i.City</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
             }
         </div>
     }
