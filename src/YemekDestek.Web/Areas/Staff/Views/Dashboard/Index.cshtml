@@ -13,94 +13,114 @@
 }
 <div class="yd-page-head">
     <div>
+        <span class="yd-page-eyebrow">@Model.InstitutionName</span>
         <h1 class="yd-page-title">Genel Bakış</h1>
-        <p class="yd-page-sub">@Model.InstitutionName · @TurkeyTime.FormatDate(Model.Today)</p>
+        <p class="yd-page-sub">@TurkeyTime.FormatDate(Model.Today)</p>
+    </div>
+</div>
+
+<section class="yd-today-panel" aria-labelledby="todayActionTitle">
+    <div>
+        @if (day is null)
+        {
+            <h2 id="todayActionTitle">Bugün için dağıtım açılmadı</h2>
+            <p>Artan porsiyon sayısı belli olunca bugünün dağıtımını açın.</p>
+        }
+        else
+        {
+            <h2 id="todayActionTitle">Bugünkü dağıtım: <span class="yd-pill @Display.Badge(s!.Phase!.Value) align-middle">@Display.Phase(s.Phase.Value)</span></h2>
+            <p>Başvuru @TurkeyTime.FormatTime(day.ApplicationOpensAt)–@TurkeyTime.FormatTime(day.ApplicationClosesAt) · Teslim @TurkeyTime.FormatTime(day.PickupStartsAt)–@TurkeyTime.FormatTime(day.PickupEndsAt)</p>
+        }
     </div>
     @if (day is null)
     {
-        <a class="btn btn-yellow" asp-controller="Days" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Bugünün Dağıtımını Aç</a>
+        <a class="btn btn-yellow btn-lg" asp-controller="Days" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Bugünün dağıtımını aç</a>
     }
     else if (s!.Phase is DistributionPhase.Allocated or DistributionPhase.Pickup)
     {
-        <a class="btn btn-yellow" asp-controller="Delivery" asp-action="Index"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> Teslim Ekranını Aç</a>
+        <a class="btn btn-yellow btn-lg" asp-controller="Delivery" asp-action="Index"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> Teslim ekranını aç</a>
     }
     else
     {
-        <a class="btn btn-yellow" asp-controller="Days" asp-action="Details" asp-route-id="@day.Id"><i class="bi bi-list-ol" aria-hidden="true"></i> Başvuru Listesi</a>
+        <a class="btn btn-yellow btn-lg" asp-controller="Days" asp-action="Details" asp-route-id="@day.Id"><i class="bi bi-list-ol" aria-hidden="true"></i> Başvuru listesi</a>
     }
-</div>
+</section>
 
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="yd-stat tone-blue">
-            <div class="yd-stat-label">Bugünkü dağıtım</div>
+    <div class="col-6 col-xl-3">
+        <div class="yd-stat tone-yellow">
+            <div class="yd-stat-top"><div class="yd-stat-label">Kontenjan</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span></div>
             @if (day is null)
             {
-                <div class="yd-stat-value">Açılmadı</div>
-                <div class="yd-stat-hint">Porsiyon sayısı belli olunca dağıtımı açın.</div>
+                <div class="yd-stat-value">-</div>
+                <div class="yd-stat-hint">Dağıtım açılmadı</div>
             }
             else
             {
-                <div class="yd-stat-value">@Display.Capacity(day.Capacity) <span class="fs-6 fw-normal">paket</span></div>
-                <div class="mt-2"><span class="yd-pill @Display.Badge(s!.Phase!.Value)">@Display.Phase(s.Phase.Value)</span></div>
+                <div class="yd-stat-value">@Display.Capacity(day.Capacity) <span class="yd-stat-unit">porsiyon</span></div>
+                <div class="yd-stat-hint">Bugünkü dağıtım</div>
             }
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="yd-stat">
-            <div class="yd-stat-label">Başvuru</div>
-            <div class="yd-stat-value">@(s?.Applications ?? 0) <span class="fs-6 fw-normal">kişi</span></div>
-            <div class="yd-stat-hint">@(day is null ? "-" : $"Başvuru {TurkeyTime.FormatTime(day.ApplicationOpensAt)}–{TurkeyTime.FormatTime(day.ApplicationClosesAt)}")</div>
+    <div class="col-6 col-xl-3">
+        <div class="yd-stat tone-blue">
+            <div class="yd-stat-top"><div class="yd-stat-label">Başvuru</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-people"></i></span></div>
+            <div class="yd-stat-value">@(s?.Applications ?? 0) <span class="yd-stat-unit">kişi</span></div>
+            <div class="yd-stat-hint">@(day is null ? "Bugün başvuru yok" : $"{TurkeyTime.FormatTime(day.ApplicationOpensAt)}–{TurkeyTime.FormatTime(day.ApplicationClosesAt)} arası")</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <div class="yd-stat tone-green">
-            <div class="yd-stat-label">Teslim edilen</div>
-            <div class="yd-stat-value">@(s?.Delivered ?? 0) / @(s?.Approved ?? 0)</div>
-            <div class="yd-stat-hint">@(day is null ? "-" : $"Teslim {TurkeyTime.FormatTime(day.PickupStartsAt)}–{TurkeyTime.FormatTime(day.PickupEndsAt)}")</div>
+            <div class="yd-stat-top"><div class="yd-stat-label">Teslim edilen</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-bag-check"></i></span></div>
+            <div class="yd-stat-value">@(s?.Delivered ?? 0) <span class="yd-stat-unit">/ @(s?.Approved ?? 0)</span></div>
+            <div class="yd-stat-hint">Onaylananlardan teslim alan</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <div class="yd-stat tone-red">
-            <div class="yd-stat-label">Bekleme listesi</div>
-            <div class="yd-stat-value">@(s?.Waitlisted ?? 0) <span class="fs-6 fw-normal">kişi</span></div>
-            <div class="yd-stat-hint">Porsiyon artarsa gişeden sırayla teslim edilebilir.</div>
+            <div class="yd-stat-top"><div class="yd-stat-label">Bekleme listesi</div><span class="yd-stat-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span></div>
+            <div class="yd-stat-value">@(s?.Waitlisted ?? 0) <span class="yd-stat-unit">kişi</span></div>
+            <div class="yd-stat-hint">Porsiyon artarsa gişeden sırayla verilir</div>
         </div>
     </div>
 </div>
 
 <div class="row g-3">
     <div class="col-xl-8">
-        <div class="yd-card h-100">
-            <div class="yd-card-head"><h2 class="yd-card-title">Son 14 gün</h2></div>
+        <section class="yd-card h-100" aria-labelledby="chartTitle">
+            <div class="yd-card-head"><h2 class="yd-card-title" id="chartTitle">Son 14 gün</h2></div>
             <div class="yd-card-body">
-                <div style="height:260px"><canvas data-chart="@chart" role="img" aria-label="Son 14 günün kontenjan, başvuru ve teslim grafiği"></canvas></div>
+                <div class="yd-chart-box"><canvas data-chart="@chart" role="img" aria-label="Son 14 günün kontenjan, başvuru ve teslim grafiği"></canvas></div>
             </div>
-        </div>
+        </section>
     </div>
     <div class="col-xl-4">
-        <div class="yd-card h-100">
+        <section class="yd-card h-100" aria-labelledby="upcomingTitle">
             <div class="yd-card-head">
-                <h2 class="yd-card-title">Planlanan dağıtımlar</h2>
-                <a class="small" asp-controller="Days" asp-action="Create" asp-route-date="@Model.Today.AddDays(1).ToString("yyyy-MM-dd")">Yarın için aç</a>
+                <h2 class="yd-card-title" id="upcomingTitle">Planlanan dağıtımlar</h2>
+                <a asp-controller="Days" asp-action="Create" asp-route-date="@Model.Today.AddDays(1).ToString("yyyy-MM-dd")">Yarın için aç</a>
             </div>
-            <div class="yd-card-body">
+            <div class="yd-card-body py-2">
                 @if (Model.Upcoming.Count == 0)
                 {
-                    <p class="small text-muted mb-0">İleri tarihli dağıtım yok. Porsiyon sayısı belli olmadan dağıtım açmayın; kontenjan sonradan düzenlenebilir.</p>
+                    <p class="text-muted my-2">İleri tarihli dağıtım yok. Porsiyon sayısı belli olmadan dağıtım açmayın; kontenjan sonradan düzenlenebilir.</p>
                 }
                 else
                 {
-                    @foreach (var d in Model.Upcoming)
-                    {
-                        <a class="d-flex justify-content-between align-items-center py-2 border-bottom text-decoration-none text-reset" asp-controller="Days" asp-action="Details" asp-route-id="@d.Id">
-                            <span>@d.Date.ToString("d MMMM dddd")</span>
-                            <span class="small text-muted">@Display.Capacity(d.Capacity) paket</span>
-                        </a>
-                    }
+                    <ul class="yd-link-list">
+                        @foreach (var d in Model.Upcoming)
+                        {
+                            <li>
+                                <a asp-controller="Days" asp-action="Details" asp-route-id="@d.Id">
+                                    <span>@d.Date.ToString("d MMMM dddd")</span>
+                                    <span>@Display.Capacity(d.Capacity) porsiyon</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
                 }
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
