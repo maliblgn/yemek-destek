@@ -98,12 +98,13 @@ public class CounterRegisterViewModel
     public bool ConsentConfirmed { get; set; }
 }
 
-public record CounterPerson(string Id, string FullName, string Phone, bool IsSuspended, bool IsApplicant, MealApplication? TodayApplication, int NoShowCount);
+public record CounterPerson(string Id, string FullName, string Phone, bool IsSuspended, MealApplication? TodayApplication, int NoShowCount);
 
 public class CounterViewModel
 {
     public string? Phone { get; init; }
     public bool Searched { get; init; }
+    public bool IsPersonnel { get; init; }
     public CounterPerson? Person { get; init; }
     public DistributionDay? Today { get; init; }
     public DistributionPhase? Phase { get; init; }

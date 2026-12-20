@@ -14,6 +14,27 @@ namespace YemekDestek.Tests;
 
 public class RetentionTests
 {
+    [Fact]
+    public async Task Retention_clears_only_expired_audit_ips_even_without_stale_users()
+    {
+        using var factory = new AppFactory();
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var clock = new FakeClock(new DateTime(2026, 11, 15, 10, 0, 0, DateTimeKind.Utc));
+        (await db.SystemSettings.SingleAsync()).DataRetentionMonths = 3;
+        var cutoff = clock.UtcNow.AddMonths(-3);
+        db.AuditLogs.AddRange(
+            new AuditLog { Action = "old", CreatedAt = cutoff.AddSeconds(-1), IpAddress = "192.0.2.1" },
+            new AuditLog { Action = "boundary", CreatedAt = cutoff, IpAddress = "192.0.2.2" });
+        await db.SaveChangesAsync();
+        var retention = new DataRetentionService(db, scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+            clock, new AuditService(db, new HttpContextAccessor(), clock), NullLogger<DataRetentionService>.Instance);
+        Assert.Equal(0, await retention.RunRetentionAsync());
+        db.ChangeTracker.Clear();
+        Assert.Null((await db.AuditLogs.SingleAsync(a => a.Action == "old")).IpAddress);
+        Assert.Equal("192.0.2.2", (await db.AuditLogs.SingleAsync(a => a.Action == "boundary")).IpAddress);
+    }
+
     private sealed class RejectAnonymisation : IUserValidator<ApplicationUser>
     {
         public bool Enabled { get; set; }

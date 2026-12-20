@@ -81,6 +81,10 @@ public class DataRetentionService(AppDbContext db, UserManager<ApplicationUser> 
         var months = await db.SystemSettings.Select(s => s.DataRetentionMonths).FirstOrDefaultAsync(ct);
         if (months <= 0) return 0;
         var cutoff = clock.GetUtcNow().UtcDateTime.AddMonths(-months);
+        var cleared = await db.AuditLogs.Where(a => a.CreatedAt < cutoff && a.IpAddress != null)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.IpAddress, (string?)null), ct);
+        if (cleared > 0)
+            logger.LogInformation("Retention cleared IP addresses from {Count} audit records.", cleared);
 
         var applicantRoleId = await db.Roles.Where(r => r.Name == Roles.Applicant).Select(r => r.Id).FirstOrDefaultAsync(ct);
         var stale = await db.Users

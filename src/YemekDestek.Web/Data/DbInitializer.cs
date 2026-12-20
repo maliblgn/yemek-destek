@@ -32,6 +32,12 @@ public static class DbInitializer
             if (!await roles.RoleExistsAsync(role))
                 await roles.CreateAsync(new IdentityRole(role));
 
+        await EnsureAdminAsync(sp, logger);
+        await DemoSeeder.SeedAsync(sp);
+    }
+
+    private static async Task EnsureAdminAsync(IServiceProvider sp, ILogger logger)
+    {
         var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
         if ((await users.GetUsersInRoleAsync(Roles.Admin)).Count > 0) return;
 

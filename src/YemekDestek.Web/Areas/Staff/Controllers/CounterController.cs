@@ -111,20 +111,24 @@ public class CounterController(
         var today = TurkeyTime.Today(clock);
         var day = await db.DistributionDays.FirstOrDefaultAsync(d => d.InstitutionId == InstitutionId && d.Date == today && d.Status != DistributionStatus.Cancelled);
 
+        DistributionPhase? phase = day is null ? null : DistributionService.GetPhase(day, clock.GetUtcNow().UtcDateTime);
         CounterPerson? person = null;
         if (phone is not null)
         {
             var user = await db.Users.FirstOrDefaultAsync(u => u.UserName == phone && u.AnonymizedAt == null);
             if (user is not null)
             {
-                var isApplicant = await users.IsInRoleAsync(user, Roles.Applicant);
+                var roles = await users.GetRolesAsync(user);
+                if (roles.Count != 1 || !roles.Contains(Roles.Applicant))
+                    return new CounterViewModel { IsPersonnel = true, Today = day, Phase = phase, Searched = searched };
+
                 var todayApplication = await db.MealApplications
                     .Include(a => a.DistributionDay).ThenInclude(d => d.Institution)
                     .Where(a => a.ApplicantId == user.Id && a.DistributionDate == today && a.Status != ApplicationStatus.Withdrawn && a.Status != ApplicationStatus.Cancelled)
                     .OrderByDescending(a => a.CreatedAt)
                     .FirstOrDefaultAsync();
                 var noShow = await db.MealApplications.CountAsync(a => a.ApplicantId == user.Id && a.Status == ApplicationStatus.NoShow);
-                person = new CounterPerson(user.Id, user.FullName, PhoneNumber.Format(user.PhoneNumber), user.IsSuspended, isApplicant, todayApplication, noShow);
+                person = new CounterPerson(user.Id, user.FullName, PhoneNumber.Format(user.PhoneNumber), user.IsSuspended, todayApplication, noShow);
             }
         }
 
@@ -134,7 +138,7 @@ public class CounterController(
             Searched = searched,
             Person = person,
             Today = day,
-            Phase = day is null ? null : DistributionService.GetPhase(day, clock.GetUtcNow().UtcDateTime),
+            Phase = phase,
             Register = new CounterRegisterViewModel { Phone = searched && person is null && phone is not null ? phone[3..] : string.Empty }
         };
     }

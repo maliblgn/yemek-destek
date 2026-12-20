@@ -43,7 +43,9 @@ public class AccountController(
 
         if (user.IsSuspended)
         {
-            ModelState.AddModelError(string.Empty, "Hesabınız askıya alınmış. Lütfen kurum görevlisiyle görüşün.");
+            ModelState.AddModelError(string.Empty, await users.CheckPasswordAsync(user, model.Password)
+                ? "Hesabınız askıya alınmış. Lütfen kurum görevlisiyle görüşün."
+                : invalid);
             return View(model);
         }
 

@@ -88,6 +88,95 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task Auth_limit_is_configurable_per_ip()
+    {
+        using var app = factory.WithWebHostBuilder(b => b.UseSetting("RateLimits:AuthPerMinute", "1"));
+        using var client = app.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await LoginAsync(client, "5550006099")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await LoginAsync(client, "5550006099")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Public_updates_allow_600_requests_per_minute()
+    {
+        using var client = factory.NewClient();
+        for (var i = 0; i < 600; i++)
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Home/DistributionUpdates")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync("/Home/DistributionUpdates")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Lookup_limit_is_per_staff_member_on_the_same_ip()
+    {
+        using var first = factory.NewClient();
+        using var second = factory.NewClient();
+        await factory.CreateUserAsync("5550006001", Roles.Staff);
+        await factory.CreateUserAsync("5550006002", Roles.Staff);
+        await LoginAsync(first, "5550006001");
+        await LoginAsync(second, "5550006002");
+
+        static async Task<HttpStatusCode> Lookup(HttpClient client, string token)
+        {
+            using var response = await client.PostAsync("/gorevli/Delivery/Lookup",
+                new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
+            return response.StatusCode;
+        }
+        var token = await TokenAsync(first, "/gorevli");
+        for (var i = 0; i < 40; i++)
+            Assert.Equal(HttpStatusCode.OK, await Lookup(first, token));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Lookup(first, token));
+        Assert.Equal(HttpStatusCode.OK, await Lookup(second, await TokenAsync(second, "/gorevli")));
+    }
+
+    [Fact]
+    public async Task Suspension_is_only_disclosed_after_password_verification()
+    {
+        const string phone = "5550006010";
+        var user = await factory.CreateUserAsync(phone, Roles.Applicant);
+        await factory.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsSuspended, true).SetProperty(u => u.AccessFailedCount, 2)));
+        using var client = factory.NewClient();
+        var wrong = await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Phone"] = phone, ["Password"] = "wrong123", ["__RequestVerificationToken"] = await TokenAsync(client, "/giris")
+        }));
+        var html = await wrong.Content.ReadAsStringAsync();
+        Assert.Contains("Telefon numarası veya şifre hatalı.", html);
+        Assert.DoesNotContain("askıya alınmış", html);
+        var correct = await LoginAsync(client, phone);
+        Assert.Contains("Hesabınız askıya alınmış", await correct.Content.ReadAsStringAsync());
+        Assert.Equal(2, await factory.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id).Select(u => u.AccessFailedCount).SingleAsync()));
+    }
+
+    [Theory]
+    [InlineData(Roles.Admin, "5550006021")]
+    [InlineData(Roles.Staff, "5550006022")]
+    public async Task Counter_hides_personnel_details(string role, string phone)
+    {
+        var institution = await factory.WithDbAsync(async db =>
+        {
+            var item = new Institution { Name = "Gişe " + role, CreatedAt = DateTime.UtcNow };
+            db.Institutions.Add(item);
+            await db.SaveChangesAsync();
+            return item.Id;
+        });
+        var staffPhone = "555000603" + phone[^1];
+        await factory.CreateUserAsync(staffPhone, Roles.Staff, institution);
+        var target = await factory.CreateUserAsync(phone, role);
+        using var client = factory.NewClient();
+        await LoginAsync(client, staffPhone);
+        var response = await client.PostAsync("/gorevli/Counter/Search", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["phone"] = phone, ["__RequestVerificationToken"] = await TokenAsync(client, "/gorevli/Counter")
+        }));
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("personel hesabına ait", html);
+        Assert.DoesNotContain(target.FullName, html);
+        Assert.DoesNotContain(PhoneNumber.Format(target.PhoneNumber), html);
+        Assert.DoesNotContain(phone, html);
+    }
+
+    [Fact]
     public async Task Anonymous_users_are_sent_to_login()
     {
         var response = await factory.NewClient().GetAsync("/panel");
