@@ -88,6 +88,47 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task Auth_limit_is_configurable_per_ip()
+    {
+        using var app = factory.WithWebHostBuilder(b => b.UseSetting("RateLimits:AuthPerMinute", "1"));
+        using var client = app.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await LoginAsync(client, "5550006099")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await LoginAsync(client, "5550006099")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Public_updates_allow_600_requests_per_minute()
+    {
+        using var client = factory.NewClient();
+        for (var i = 0; i < 600; i++)
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Home/DistributionUpdates")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync("/Home/DistributionUpdates")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Lookup_limit_is_per_staff_member_on_the_same_ip()
+    {
+        using var first = factory.NewClient();
+        using var second = factory.NewClient();
+        await factory.CreateUserAsync("5550006001", Roles.Staff);
+        await factory.CreateUserAsync("5550006002", Roles.Staff);
+        await LoginAsync(first, "5550006001");
+        await LoginAsync(second, "5550006002");
+
+        static async Task<HttpStatusCode> Lookup(HttpClient client, string token)
+        {
+            using var response = await client.PostAsync("/gorevli/Delivery/Lookup",
+                new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
+            return response.StatusCode;
+        }
+        var token = await TokenAsync(first, "/gorevli");
+        for (var i = 0; i < 40; i++)
+            Assert.Equal(HttpStatusCode.OK, await Lookup(first, token));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Lookup(first, token));
+        Assert.Equal(HttpStatusCode.OK, await Lookup(second, await TokenAsync(second, "/gorevli")));
+    }
+
+    [Fact]
     public async Task Anonymous_users_are_sent_to_login()
     {
         var response = await factory.NewClient().GetAsync("/panel");

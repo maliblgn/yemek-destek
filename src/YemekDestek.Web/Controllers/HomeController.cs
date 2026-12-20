@@ -55,7 +55,7 @@ public class HomeController(AppDbContext db, TimeProvider clock) : Controller
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    [EnableRateLimiting(RateLimits.Lookup)]
+    [EnableRateLimiting(RateLimits.DistributionUpdates)]
     public async Task<IActionResult> DistributionUpdates()
     {
         var now = clock.GetUtcNow().UtcDateTime;
