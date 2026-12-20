@@ -238,3 +238,57 @@
 .yd-today-panel p { margin: 2px 0 0; font-size: var(--yd-fs-sm); color: var(--yd-text-2); }
 .yd-today-panel .btn { flex-shrink: 0; }
 @media (max-width: 575.98px) { .yd-today-panel .btn { width: 100%; } }
+
+/* ---------- Staff delivery screen: phone first ---------- */
+.yd-delivery { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+.yd-delivery-input { display: grid; gap: 16px; }
+.yd-delivery-input .yd-card + .yd-card { margin-top: 0; }
+.yd-code-input { min-height: 64px; font-size: 2rem; }
+.yd-result { display: grid; gap: 12px; padding: 22px; }
+.yd-result-head { display: flex; align-items: center; gap: 10px; font-size: var(--yd-fs-xl); font-weight: 800; }
+.yd-result-head i { font-size: 1.6rem; }
+.yd-result.ok .yd-result-head { color: var(--yd-success); }
+.yd-result.warn .yd-result-head { color: var(--yd-warning); }
+.yd-result.bad .yd-result-head { color: var(--yd-danger); }
+.yd-result-person { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--yd-radius); background: var(--yd-surface); }
+.yd-result-name { font-size: var(--yd-fs-xl); font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
+.yd-result-message { margin: 0; font-size: var(--yd-fs-md); font-weight: 600; }
+.yd-result p:last-child, .yd-result form { margin-bottom: 0; }
+@media (max-width: 991.98px) {
+  .yd-delivery { grid-template-columns: minmax(0, 1fr); }
+  /* After a lookup the verdict is what the staff member needs first. */
+  .yd-delivery-result:has(.yd-result) { order: -1; }
+}
+
+/* ---------- Counter ---------- */
+.yd-search-row { display: flex; gap: 8px; }
+.yd-search-row .input-group { flex: 1; min-width: 0; }
+.yd-search-row .input-group-text { min-height: 52px; }
+.yd-person { padding: 16px; border: 1px solid var(--yd-border); border-radius: var(--yd-radius); background: var(--yd-surface-2); }
+.yd-person-name { font-size: var(--yd-fs-lg); font-weight: 700; }
+.yd-person hr { margin: 14px 0; }
+.yd-person form + form, .yd-person a + form { margin-top: 8px; }
+.yd-person-alert { display: flex; gap: 8px; padding: 10px 12px; border-radius: var(--yd-radius-sm); background: var(--yd-danger-bg); color: var(--yd-danger); font-weight: 600; }
+@media (max-width: 399.98px) {
+  .yd-search-row { flex-wrap: wrap; }
+  .yd-search-row .btn { width: 100%; }
+}
+
+/* ---------- Distribution details ---------- */
+.yd-capacity-form { padding: 16px 18px; border: 1px solid var(--yd-yellow-100); border-radius: var(--yd-radius); background: var(--yd-yellow-50); }
+.yd-capacity-form .form-control { max-width: 160px; }
+
+/* ---------- Printable list: always the light palette ---------- */
+.yd-print-page { max-width: 900px; }
+
+/* ---------- Landing additions ---------- */
+.yd-distributions-heading p.yd-impact { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px; border: 1px solid var(--yd-yellow-100); border-radius: var(--yd-radius-pill); background: var(--yd-yellow-50); color: var(--yd-text-2); font-size: var(--yd-fs-base); }
+.yd-impact i { color: #c0563b; }
+html[data-theme="dark"] .yd-impact i { color: #f09a84; }
+.yd-impact strong { color: var(--yd-text); font-variant-numeric: tabular-nums; }
+.yd-idle-institutions { margin-top: 32px; }
+.yd-idle-institutions h2 { margin: 0 0 12px; font-size: var(--yd-fs-md); font-weight: 700; color: var(--yd-text-2); }
+.yd-idle-institutions ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.yd-idle-institutions li { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--yd-border); border-radius: var(--yd-radius); background: var(--yd-surface); }
+.yd-idle-name { font-weight: 650; color: var(--yd-text); overflow-wrap: anywhere; }
+.yd-idle-meta { font-size: var(--yd-fs-sm); color: var(--yd-muted); }

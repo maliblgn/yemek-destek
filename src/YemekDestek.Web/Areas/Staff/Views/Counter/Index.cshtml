@@ -16,44 +16,44 @@
         <div class="yd-card mb-3">
             <div class="yd-card-head"><h2 class="yd-card-title">Kişi bul</h2></div>
             <div class="yd-card-body">
-                <form method="post" asp-action="Search" class="d-flex gap-2" autocomplete="off">
+                <form method="post" asp-action="Search" class="yd-search-row" autocomplete="off">
                     <label for="phone" class="visually-hidden">Telefon numarası</label>
                     <div class="input-group">
                         <span class="input-group-text">+90</span>
-                        <input id="phone" name="phone" value="@Model.Phone" class="form-control" type="tel" inputmode="numeric" placeholder="5XX XXX XX XX" data-phone required />
+                        <input id="phone" name="phone" value="@Model.Phone" class="form-control form-control-lg" type="tel" inputmode="numeric" placeholder="5XX XXX XX XX" data-phone required />
                     </div>
-                    <button type="submit" class="btn btn-navy text-nowrap"><i class="bi bi-search" aria-hidden="true"></i> Ara</button>
+                    <button type="submit" class="btn btn-navy btn-lg text-nowrap"><i class="bi bi-search" aria-hidden="true"></i> Ara</button>
                 </form>
 
                 @if (Model.Searched && p is null)
                 {
-                    <div class="yd-note warn mt-3">Bu numarayla kayıtlı kişi yok. Aşağıdaki formdan kaydedebilirsiniz.</div>
+                    <div class="yd-note warn mt-3" role="status"><i class="bi bi-person-exclamation yd-note-icon" aria-hidden="true"></i><div>Bu numarayla kayıtlı kişi yok. "Yeni kişi kaydet" formundan kaydedebilirsiniz.</div></div>
                 }
                 else if (p is not null)
                 {
-                    <div class="border rounded-3 p-3 mt-3">
+                    <div class="yd-person mt-3" role="status">
                         <div class="d-flex justify-content-between align-items-start gap-2">
                             <div>
-                                <div class="fw-bold fs-6">@p.FullName</div>
-                                <div class="small text-muted">@p.Phone</div>
+                                <div class="yd-person-name">@p.FullName</div>
+                                <div class="text-muted">@p.Phone</div>
                             </div>
-                            <span class="yd-pill @(p.IsSuspended ? "badge-soft-red" : "badge-soft-green")">@(p.IsSuspended ? "Askıda" : "Aktif")</span>
+                            <span class="yd-pill @(p.IsSuspended ? "badge-soft-red" : "badge-soft-green")"><i class="bi @(p.IsSuspended ? "bi-slash-circle" : "bi-check2-circle")" aria-hidden="true"></i> @(p.IsSuspended ? "Askıda" : "Aktif")</span>
                         </div>
 
                         @if (!p.IsApplicant)
                         {
-                            <p class="small text-danger mt-2 mb-0">Bu numara bir personel hesabına ait; gişeden işlem yapılamaz.</p>
+                            <p class="yd-person-alert mt-3 mb-0"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> Bu numara bir personel hesabına ait; gişeden işlem yapılamaz.</p>
                         }
                         else
                         {
                             @if (p.NoShowCount > 0)
                             {
-                                <p class="small mt-2 mb-0"><i class="bi bi-exclamation-circle text-warning" aria-hidden="true"></i> Daha önce @p.NoShowCount kez onaylanan yemeğini almadı.</p>
+                                <p class="mt-2 mb-0"><i class="bi bi-exclamation-circle text-warning" aria-hidden="true"></i> Daha önce @p.NoShowCount kez onaylanan yemeğini almadı.</p>
                             }
                             <hr />
                             @if (p.TodayApplication is MealApplication a)
                             {
-                                <div class="small mb-2">
+                                <div class="mb-3">
                                     Bugünkü başvuru: <strong>@a.DistributionDay.Institution.Name</strong>
                                     <span class="yd-pill @Display.Badge(a.Status) ms-1">@Display.Status(a.Status)</span>
                                     @if (a.DistributionDay.InstitutionId == User.GetInstitutionId() && a.Status == ApplicationStatus.Approved)
@@ -63,21 +63,21 @@
                                 </div>
                                 @if (a.DistributionDay.InstitutionId == User.GetInstitutionId() && a.Status is ApplicationStatus.Approved or ApplicationStatus.Waitlisted && a.DistributionDay.Status == DistributionStatus.Allocated)
                                 {
-                                    <a class="btn btn-yellow btn-sm" asp-controller="Delivery" asp-action="Check" asp-route-id="@a.Id"><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim Ekranında Aç</a>
+                                    <a class="btn btn-yellow w-100" asp-controller="Delivery" asp-action="Check" asp-route-id="@a.Id"><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim Ekranında Aç</a>
                                 }
                             }
                             else if (accepting && !p.IsSuspended)
                             {
                                 <form method="post" asp-action="Apply" asp-route-userId="@p.Id" data-confirm="@p.FullName adına bugünkü dağıtıma başvuru yapılsın mı?">
-                                    <button class="btn btn-yellow btn-sm" type="submit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Bugünkü Dağıtıma Başvur</button>
+                                    <button class="btn btn-yellow w-100" type="submit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Bugünkü dağıtıma başvur</button>
                                 </form>
                             }
                             else
                             {
-                                <p class="small text-muted mb-2">Bugün başvuru alınmıyor (@(Model.Phase is DistributionPhase ph ? Display.Phase(ph).ToLower() : "dağıtım açılmadı")).</p>
+                                <p class="text-muted mb-2">Bugün başvuru alınmıyor (@(Model.Phase is DistributionPhase ph ? Display.Phase(ph).ToLower() : "dağıtım açılmadı")).</p>
                             }
                             <form method="post" asp-action="ResetPassword" asp-route-userId="@p.Id" class="mt-2" data-confirm="Kişinin kimliğini doğruladınız mı? Yeni geçici şifre oluşturulacak.">
-                                <button class="btn btn-outline-soft btn-sm" type="submit"><i class="bi bi-key" aria-hidden="true"></i> Şifresini Yenile</button>
+                                <button class="btn btn-outline-soft w-100" type="submit"><i class="bi bi-key" aria-hidden="true"></i> Şifresini yenile</button>
                             </form>
                         }
                     </div>
@@ -108,14 +108,14 @@
                     <div class="yd-note warn mb-3">
                         <div class="form-check m-0">
                             <input class="form-check-input" type="checkbox" name="Register.ConsentConfirmed" id="consent" value="true" @(Model.Register.ConsentConfirmed ? "checked" : "") />
-                            <label class="form-check-label small" for="consent">
+                            <label class="form-check-label" for="consent">
                                 Kişiye <a href="/kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum/verdim; adının ve telefon numarasının
                                 yemek başvurusu için işlenmesine sözlü onay verdi.
                             </label>
                         </div>
                         <span asp-validation-for="Register.ConsentConfirmed"></span>
                     </div>
-                    <button type="submit" class="btn btn-yellow w-100">Kaydet ve Geçici Şifre Oluştur</button>
+                    <button type="submit" class="btn btn-yellow btn-lg w-100">Kaydet ve geçici şifre oluştur</button>
                 </form>
             </div>
         </div>
