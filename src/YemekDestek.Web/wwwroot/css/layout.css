@@ -16,7 +16,7 @@
 .yd-brand-mark { display: block; flex-shrink: 0; width: 42px; height: 42px; }
 .yd-brand-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .yd-brand-name { font-weight: 800; font-size: 1.48rem; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
-.yd-brand-name > span { color: var(--yd-sage); }
+.yd-brand-name > span { color: var(--yd-brand-accent); }
 .yd-brand-name > .yd-brand-dot { color: #bd650e; margin-left: 2px; }
 .yd-brand-sub { font-size: var(--yd-fs-xs); line-height: 1.2; color: var(--yd-muted); white-space: nowrap; }
 .yd-topbar-title { padding: 0 20px; font-weight: 700; font-size: var(--yd-fs-md); white-space: nowrap; }
@@ -98,7 +98,8 @@ html[data-theme="dark"] .yd-icon-btn .dot { color: #2a1416; }
     box-shadow: var(--yd-shadow-lg); visibility: hidden; opacity: 0;
     transition: opacity var(--yd-duration) ease-out, visibility var(--yd-duration);
   }
-  .yd-topbar.is-nav-open .yd-public-nav { visibility: visible; opacity: 1; }
+  /* Become visible at once so focus can move into the menu on open. */
+  .yd-topbar.is-nav-open .yd-public-nav { visibility: visible; opacity: 1; transition: opacity var(--yd-duration) ease-out, visibility 0s; }
   .yd-topbar .yd-public-nav a, .yd-topbar .yd-public-nav button.yd-nav-button {
     justify-content: flex-start; width: 100%; min-height: 48px; padding: 0 12px; border-radius: var(--yd-radius-sm); font-size: var(--yd-fs-md);
   }
@@ -169,7 +170,7 @@ html[data-theme="dark"] .yd-icon-btn .dot { color: #2a1416; }
     transform: translateX(-100%); visibility: hidden;
     transition: transform 200ms ease-out, visibility 200ms;
   }
-  .yd-sidebar.open { transform: translateX(0); visibility: visible; }
+  .yd-sidebar.open { transform: translateX(0); visibility: visible; transition: transform 200ms ease-out, visibility 0s; }
   .yd-content { padding: 20px 16px 40px; }
 }
 @media (max-width: 575.98px) {

@@ -7,7 +7,7 @@
 .yd-card-head > div { min-width: 0; }
 .yd-card-title { margin: 0; font-size: var(--yd-fs-md); font-weight: 700; color: var(--yd-text); overflow-wrap: anywhere; }
 .yd-card-body { padding: 20px; }
-.yd-card-head a:not(.btn) { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; }
+.yd-card-head a:not(.btn) { display: inline-flex; align-items: center; min-height: var(--yd-target); font-weight: 600; }
 @media (max-width: 575.98px) {
   .yd-card-head { padding: 14px 16px; }
   .yd-card-body { padding: 16px; }

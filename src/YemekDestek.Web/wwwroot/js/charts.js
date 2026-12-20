@@ -12,9 +12,10 @@
   function applyTheme(chart) {
     var text = token("--yd-chart-text");
     var datasets = chart.data.datasets;
-    datasets[0].borderColor = datasets[0].backgroundColor = token("--yd-chart-capacity");
-    datasets[1].backgroundColor = token("--yd-chart-applications");
-    datasets[2].backgroundColor = token("--yd-chart-delivered");
+    var capacity = token("--yd-chart-capacity");
+    datasets[0].borderColor = datasets[0].backgroundColor = datasets[0].pointBackgroundColor = capacity;
+    datasets[1].backgroundColor = datasets[1].hoverBackgroundColor = token("--yd-chart-applications");
+    datasets[2].backgroundColor = datasets[2].hoverBackgroundColor = token("--yd-chart-delivered");
     chart.options.plugins.legend.labels.color = text;
     chart.options.scales.x.ticks.color = text;
     chart.options.scales.y.ticks.color = text;
@@ -37,15 +38,15 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : undefined,
         interaction: { mode: "index", intersect: false },
-        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true } } },
+        plugins: { colors: { enabled: false }, legend: { position: "bottom", labels: { boxWidth: 12, usePointStyle: true } } },
         scales: {
           x: { grid: { display: false }, ticks: {} },
           y: { beginAtZero: true, ticks: { precision: 0 }, grid: {} }
         }
       }
     });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) chart.options.animation = false;
     applyTheme(chart);
     chart.update("none");
     charts.push(chart);

@@ -18,6 +18,7 @@
   --yd-olive-strong: #344d27;
   --yd-sage: #798d60;
   --yd-sage-100: #edf2e6;
+  --yd-brand-accent: #66784f;
   --yd-amber: #9a6410;
 
   /* Surfaces and ink */
@@ -137,6 +138,7 @@
     --yd-olive-strong: #d0e2b8;
     --yd-sage: #a8bd8d;
     --yd-sage-100: #2b3727;
+    --yd-brand-accent: #a8bd8d;
     --yd-amber: #efbc55;
 
     --yd-bg: #171e1b;
@@ -174,7 +176,7 @@
     --yd-teal-bg: #2a3826;
 
     --yd-chart-capacity: #b6cd97;
-    --yd-chart-applications: #4f6346;
+    --yd-chart-applications: #7f9868;
     --yd-chart-delivered: #ffcc45;
     --yd-chart-grid: #354139;
     --yd-chart-text: #b4bfae;
