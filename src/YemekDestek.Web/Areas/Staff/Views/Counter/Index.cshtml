@@ -25,7 +25,11 @@
                     <button type="submit" class="btn btn-navy text-nowrap"><i class="bi bi-search" aria-hidden="true"></i> Ara</button>
                 </form>
 
-                @if (Model.Searched && p is null)
+                @if (Model.IsPersonnel)
+                {
+                    <p class="small text-danger mt-2 mb-0">Bu numara bir personel hesabına ait; gişeden işlem yapılamaz.</p>
+                }
+                else if (Model.Searched && p is null)
                 {
                     <div class="yd-note warn mt-3">Bu numarayla kayıtlı kişi yok. Aşağıdaki formdan kaydedebilirsiniz.</div>
                 }
@@ -40,46 +44,39 @@
                             <span class="yd-pill @(p.IsSuspended ? "badge-soft-red" : "badge-soft-green")">@(p.IsSuspended ? "Askıda" : "Aktif")</span>
                         </div>
 
-                        @if (!p.IsApplicant)
+                        @if (p.NoShowCount > 0)
                         {
-                            <p class="small text-danger mt-2 mb-0">Bu numara bir personel hesabına ait; gişeden işlem yapılamaz.</p>
+                            <p class="small mt-2 mb-0"><i class="bi bi-exclamation-circle text-warning" aria-hidden="true"></i> Daha önce @p.NoShowCount kez onaylanan yemeğini almadı.</p>
+                        }
+                        <hr />
+                        @if (p.TodayApplication is MealApplication a)
+                        {
+                            <div class="small mb-2">
+                                Bugünkü başvuru: <strong>@a.DistributionDay.Institution.Name</strong>
+                                <span class="yd-pill @Display.Badge(a.Status) ms-1">@Display.Status(a.Status)</span>
+                                @if (a.DistributionDay.InstitutionId == User.GetInstitutionId() && a.Status == ApplicationStatus.Approved)
+                                {
+                                    <span class="ms-1">· Teslim kodu <strong>@a.PickupCode</strong></span>
+                                }
+                            </div>
+                            @if (a.DistributionDay.InstitutionId == User.GetInstitutionId() && a.Status is ApplicationStatus.Approved or ApplicationStatus.Waitlisted && a.DistributionDay.Status == DistributionStatus.Allocated)
+                            {
+                                <a class="btn btn-yellow btn-sm" asp-controller="Delivery" asp-action="Check" asp-route-id="@a.Id"><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim Ekranında Aç</a>
+                            }
+                        }
+                        else if (accepting && !p.IsSuspended)
+                        {
+                            <form method="post" asp-action="Apply" asp-route-userId="@p.Id" data-confirm="@p.FullName adına bugünkü dağıtıma başvuru yapılsın mı?">
+                                <button class="btn btn-yellow btn-sm" type="submit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Bugünkü Dağıtıma Başvur</button>
+                            </form>
                         }
                         else
                         {
-                            @if (p.NoShowCount > 0)
-                            {
-                                <p class="small mt-2 mb-0"><i class="bi bi-exclamation-circle text-warning" aria-hidden="true"></i> Daha önce @p.NoShowCount kez onaylanan yemeğini almadı.</p>
-                            }
-                            <hr />
-                            @if (p.TodayApplication is MealApplication a)
-                            {
-                                <div class="small mb-2">
-                                    Bugünkü başvuru: <strong>@a.DistributionDay.Institution.Name</strong>
-                                    <span class="yd-pill @Display.Badge(a.Status) ms-1">@Display.Status(a.Status)</span>
-                                    @if (a.DistributionDay.InstitutionId == User.GetInstitutionId() && a.Status == ApplicationStatus.Approved)
-                                    {
-                                        <span class="ms-1">· Teslim kodu <strong>@a.PickupCode</strong></span>
-                                    }
-                                </div>
-                                @if (a.DistributionDay.InstitutionId == User.GetInstitutionId() && a.Status is ApplicationStatus.Approved or ApplicationStatus.Waitlisted && a.DistributionDay.Status == DistributionStatus.Allocated)
-                                {
-                                    <a class="btn btn-yellow btn-sm" asp-controller="Delivery" asp-action="Check" asp-route-id="@a.Id"><i class="bi bi-bag-check" aria-hidden="true"></i> Teslim Ekranında Aç</a>
-                                }
-                            }
-                            else if (accepting && !p.IsSuspended)
-                            {
-                                <form method="post" asp-action="Apply" asp-route-userId="@p.Id" data-confirm="@p.FullName adına bugünkü dağıtıma başvuru yapılsın mı?">
-                                    <button class="btn btn-yellow btn-sm" type="submit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Bugünkü Dağıtıma Başvur</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <p class="small text-muted mb-2">Bugün başvuru alınmıyor (@(Model.Phase is DistributionPhase ph ? Display.Phase(ph).ToLower() : "dağıtım açılmadı")).</p>
-                            }
-                            <form method="post" asp-action="ResetPassword" asp-route-userId="@p.Id" class="mt-2" data-confirm="Kişinin kimliğini doğruladınız mı? Yeni geçici şifre oluşturulacak.">
-                                <button class="btn btn-outline-soft btn-sm" type="submit"><i class="bi bi-key" aria-hidden="true"></i> Şifresini Yenile</button>
-                            </form>
+                            <p class="small text-muted mb-2">Bugün başvuru alınmıyor (@(Model.Phase is DistributionPhase ph ? Display.Phase(ph).ToLower() : "dağıtım açılmadı")).</p>
                         }
+                        <form method="post" asp-action="ResetPassword" asp-route-userId="@p.Id" class="mt-2" data-confirm="Kişinin kimliğini doğruladınız mı? Yeni geçici şifre oluşturulacak.">
+                            <button class="btn btn-outline-soft btn-sm" type="submit"><i class="bi bi-key" aria-hidden="true"></i> Şifresini Yenile</button>
+                        </form>
                     </div>
                 }
             </div>

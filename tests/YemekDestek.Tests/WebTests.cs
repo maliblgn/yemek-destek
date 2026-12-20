@@ -148,6 +148,34 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
         Assert.Equal(2, await factory.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id).Select(u => u.AccessFailedCount).SingleAsync()));
     }
 
+    [Theory]
+    [InlineData(Roles.Admin, "5550006021")]
+    [InlineData(Roles.Staff, "5550006022")]
+    public async Task Counter_hides_personnel_details(string role, string phone)
+    {
+        var institution = await factory.WithDbAsync(async db =>
+        {
+            var item = new Institution { Name = "Gişe " + role, CreatedAt = DateTime.UtcNow };
+            db.Institutions.Add(item);
+            await db.SaveChangesAsync();
+            return item.Id;
+        });
+        var staffPhone = "555000603" + phone[^1];
+        await factory.CreateUserAsync(staffPhone, Roles.Staff, institution);
+        var target = await factory.CreateUserAsync(phone, role);
+        using var client = factory.NewClient();
+        await LoginAsync(client, staffPhone);
+        var response = await client.PostAsync("/gorevli/Counter/Search", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["phone"] = phone, ["__RequestVerificationToken"] = await TokenAsync(client, "/gorevli/Counter")
+        }));
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("personel hesabına ait", html);
+        Assert.DoesNotContain(target.FullName, html);
+        Assert.DoesNotContain(PhoneNumber.Format(target.PhoneNumber), html);
+        Assert.DoesNotContain(phone, html);
+    }
+
     [Fact]
     public async Task Anonymous_users_are_sent_to_login()
     {
