@@ -2,8 +2,11 @@
     "use strict";
     var root = document.documentElement;
     var theme = "light";
+    var fixed = root.getAttribute("data-theme-fixed");
     try { if (localStorage.getItem("yd.theme") === "dark") theme = "dark"; } catch (_) { }
+    if (fixed) theme = fixed;
     function apply(value) {
+        if (fixed) value = fixed;
         theme = value;
         root.dataset.theme = value;
         root.dataset.bsTheme = value;

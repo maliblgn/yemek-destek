@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr">
+@* Pages such as printable lists set FixedTheme so they never render dark. *@
+<html lang="tr" data-theme-fixed="@(ViewData["FixedTheme"] as string)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
