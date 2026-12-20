@@ -106,8 +106,13 @@ internal static class DemoSeeder
             var phone = $"+905550000{number:D3}";
             var user = new ApplicationUser
             {
-                FullName = name, UserName = phone, PhoneNumber = phone, InstitutionId = institutionId,
-                CreatedAt = created, KvkkConsentAt = created, KvkkConsentVersion = KvkkInfo.CurrentVersion
+                FullName = name,
+                UserName = phone,
+                PhoneNumber = phone,
+                InstitutionId = institutionId,
+                CreatedAt = created,
+                KvkkConsentAt = created,
+                KvkkConsentVersion = KvkkInfo.CurrentVersion
             };
             var role = institutionId.HasValue ? Roles.Staff : Roles.Applicant;
             if (!(await users.CreateAsync(user, password)).Succeeded || !(await users.AddToRoleAsync(user, role)).Succeeded)
@@ -119,10 +124,15 @@ internal static class DemoSeeder
         {
             var day = new DistributionDay
             {
-                InstitutionId = institutions[index].Id, Date = date, Capacity = capacity,
-                CreatedById = staff[index].Id, CreatedAt = start.AddHours(-1),
-                ApplicationOpensAt = start, ApplicationClosesAt = start.AddHours(1),
-                PickupStartsAt = start.AddMinutes(75), PickupEndsAt = start.AddHours(3),
+                InstitutionId = institutions[index].Id,
+                Date = date,
+                Capacity = capacity,
+                CreatedById = staff[index].Id,
+                CreatedAt = start.AddHours(-1),
+                ApplicationOpensAt = start,
+                ApplicationClosesAt = start.AddHours(1),
+                PickupStartsAt = start.AddMinutes(75),
+                PickupEndsAt = start.AddHours(3),
                 MenuNote = "Mercimek çorbası, pilav ve ayran"
             };
             db.DistributionDays.Add(day);
@@ -135,7 +145,10 @@ internal static class DemoSeeder
         var applied = day.ApplicationOpensAt.AddMinutes(index + 1);
         var application = new MealApplication
         {
-            ApplicantId = user.Id, DistributionDate = day.Date, CreatedAt = applied, StatusChangedAt = applied
+            ApplicantId = user.Id,
+            DistributionDate = day.Date,
+            CreatedAt = applied,
+            StatusChangedAt = applied
         };
         day.Applications.Add(application);
         return application;

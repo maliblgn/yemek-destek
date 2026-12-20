@@ -22,10 +22,18 @@ public class InstitutionRequestService(AppDbContext db, TimeProvider clock, Audi
             return ServiceResult.Fail("Bu kurum için kayıt veya değerlendirmede olan bir başvuru var. Lütfen yönetimle iletişime geçin.");
         db.InstitutionRequests.Add(new InstitutionRequest
         {
-            Name = name, NormalizedName = normalized, Type = model.Type, Address = model.Address.Trim(),
-            City = model.City.Trim(), District = model.District.Trim(), ContactName = model.ContactName.Trim(),
-            ContactPhone = phone, ContactEmail = model.ContactEmail?.Trim(),
-            Note = model.Note?.Trim(), CreatedAt = clock.GetUtcNow().UtcDateTime, ConsentVersion = KvkkInfo.CurrentVersion
+            Name = name,
+            NormalizedName = normalized,
+            Type = model.Type,
+            Address = model.Address.Trim(),
+            City = model.City.Trim(),
+            District = model.District.Trim(),
+            ContactName = model.ContactName.Trim(),
+            ContactPhone = phone,
+            ContactEmail = model.ContactEmail?.Trim(),
+            Note = model.Note?.Trim(),
+            CreatedAt = clock.GetUtcNow().UtcDateTime,
+            ConsentVersion = KvkkInfo.CurrentVersion
         });
         try { await db.SaveChangesAsync(); }
         catch (DbUpdateException) { db.ChangeTracker.Clear(); return ServiceResult.Fail("Başvuru kaydedilemedi; aynı kuruma ait bir başvuru zaten bulunuyor olabilir."); }
@@ -50,8 +58,16 @@ public class InstitutionRequestService(AppDbContext db, TimeProvider clock, Audi
         {
             if (await db.Institutions.AnyAsync(i => i.Name.ToUpper() == request.NormalizedName))
                 return ServiceResult.Fail("Bu adla bir kurum zaten kayıtlı. Başvuruyu onaylamadan önce mevcut kaydı kontrol edin.");
-            request.Institution = new Institution { Name = request.Name, Type = request.Type, Address = request.Address,
-                City = request.City, District = request.District, ContactPhone = request.ContactPhone, CreatedAt = now };
+            request.Institution = new Institution
+            {
+                Name = request.Name,
+                Type = request.Type,
+                Address = request.Address,
+                City = request.City,
+                District = request.District,
+                ContactPhone = request.ContactPhone,
+                CreatedAt = now
+            };
         }
         audit.Add(approve ? "institution_request.approved" : "institution_request.rejected", nameof(InstitutionRequest), id);
         try { await db.SaveChangesAsync(); await tx.CommitAsync(); }

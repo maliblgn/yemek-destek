@@ -8,9 +8,18 @@ namespace YemekDestek.Tests;
 
 public class InstitutionRequestTests
 {
-    private static InstitutionRequestViewModel Valid() => new() { Name = "Test Yemekhanesi", Type = InstitutionType.Cafeteria,
-        Address = "Test adresi", City = "Konya", District = "Selçuklu", ContactName = "Test Yetkili",
-        ContactPhone = "5551234567", ContactEmail = "test@example.test", Consent = true };
+    private static InstitutionRequestViewModel Valid() => new()
+    {
+        Name = "Test Yemekhanesi",
+        Type = InstitutionType.Cafeteria,
+        Address = "Test adresi",
+        City = "Konya",
+        District = "Selçuklu",
+        ContactName = "Test Yetkili",
+        ContactPhone = "5551234567",
+        ContactEmail = "test@example.test",
+        Consent = true
+    };
     private static InstitutionRequestService Service(TestWorld w) => new(w.Db, w.Clock, new AuditService(w.Db, new HttpContextAccessor(), w.Clock));
 
     [Fact]

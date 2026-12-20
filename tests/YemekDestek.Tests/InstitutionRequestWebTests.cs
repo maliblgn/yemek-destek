@@ -14,9 +14,19 @@ public class InstitutionRequestWebTests(AppFactory factory) : IClassFixture<AppF
     {
         using var client = factory.NewClient();
         var html = await client.GetStringAsync("/kurum-basvurusu");
-        var form = new Dictionary<string,string> { ["Name"]="Web Test Kurumu", ["Type"]="1", ["Address"]="Adres",
-            ["City"]="Konya", ["District"]="Selçuklu", ["ContactName"]="Yetkili Kişi", ["ContactPhone"]="5551234567",
-            ["Consent"]="true", ["Status"]="Approved", ["InstitutionId"]="42" };
+        var form = new Dictionary<string, string>
+        {
+            ["Name"] = "Web Test Kurumu",
+            ["Type"] = "1",
+            ["Address"] = "Adres",
+            ["City"] = "Konya",
+            ["District"] = "Selçuklu",
+            ["ContactName"] = "Yetkili Kişi",
+            ["ContactPhone"] = "5551234567",
+            ["Consent"] = "true",
+            ["Status"] = "Approved",
+            ["InstitutionId"] = "42"
+        };
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/kurum-basvurusu", new FormUrlEncodedContent(form))).StatusCode);
         form["__RequestVerificationToken"] = Token(html);
         var response = await client.PostAsync("/kurum-basvurusu", new FormUrlEncodedContent(form));
@@ -33,15 +43,36 @@ public class InstitutionRequestWebTests(AppFactory factory) : IClassFixture<AppF
         await factory.CreateUserAsync("5550008765", Roles.Admin);
         using var client = factory.NewClient();
         var token = Token(await client.GetStringAsync("/giris"));
-        var login = await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string,string> {
-            ["Phone"]="5550008765", ["Password"]=AppFactory.Password, ["__RequestVerificationToken"]=token }));
+        var login = await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Phone"] = "5550008765",
+            ["Password"] = AppFactory.Password,
+            ["__RequestVerificationToken"] = token
+        }));
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
-        var id = await factory.WithDbAsync(async db => { var r = new InstitutionRequest { Name="Onay Test Kurumu", NormalizedName="ONAY TEST KURUMU",
-            Type=InstitutionType.Restaurant, Address="Adres", City="Konya", District="Meram", ContactName="Kurum Yetkilisi", ContactPhone="+905551234568", CreatedAt=DateTime.UtcNow, ConsentVersion="1.0" };
-            db.InstitutionRequests.Add(r); await db.SaveChangesAsync(); return r.Id; });
+        var id = await factory.WithDbAsync(async db =>
+        {
+            var r = new InstitutionRequest
+            {
+                Name = "Onay Test Kurumu",
+                NormalizedName = "ONAY TEST KURUMU",
+                Type = InstitutionType.Restaurant,
+                Address = "Adres",
+                City = "Konya",
+                District = "Meram",
+                ContactName = "Kurum Yetkilisi",
+                ContactPhone = "+905551234568",
+                CreatedAt = DateTime.UtcNow,
+                ConsentVersion = "1.0"
+            };
+            db.InstitutionRequests.Add(r); await db.SaveChangesAsync(); return r.Id;
+        });
         var detail = await client.GetStringAsync($"/yonetim/InstitutionRequests/Details/{id}");
-        var response = await client.PostAsync($"/yonetim/InstitutionRequests/Review/{id}", new FormUrlEncodedContent(new Dictionary<string,string> {
-            ["approve"]="true", ["__RequestVerificationToken"]=Token(detail) }));
+        var response = await client.PostAsync($"/yonetim/InstitutionRequests/Review/{id}", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["approve"] = "true",
+            ["__RequestVerificationToken"] = Token(detail)
+        }));
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var request = await factory.WithDbAsync(db => db.InstitutionRequests.SingleAsync(r => r.Id == id));
         Assert.Equal(InstitutionRequestStatus.Approved, request.Status);

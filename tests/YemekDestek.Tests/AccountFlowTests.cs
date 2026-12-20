@@ -47,19 +47,21 @@ public class AccountFlowTests
     public async Task Role_pages_render_and_inactive_institution_blocks_staff(string role, params string[] urls)
     {
         using var factory = new AppFactory();
-        var institution = await factory.WithDbAsync(async db => {
-            var i = new Institution { Name="Akış Testi", Address="Adres", City="Konya", District="Merkez", IsActive=true, CreatedAt=DateTime.UtcNow };
+        var institution = await factory.WithDbAsync(async db =>
+        {
+            var i = new Institution { Name = "Akış Testi", Address = "Adres", City = "Konya", District = "Merkez", IsActive = true, CreatedAt = DateTime.UtcNow };
             db.Institutions.Add(i); await db.SaveChangesAsync(); return i.Id;
         });
         await factory.CreateUserAsync("5551112255", role, role == Roles.Staff ? institution : null);
         using var client = factory.NewClient();
         var html = await client.GetStringAsync("/giris");
         var token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
-        var login = await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string,string> { ["Phone"]="5551112255", ["Password"]=AppFactory.Password, ["__RequestVerificationToken"]=token }));
+        var login = await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string, string> { ["Phone"] = "5551112255", ["Password"] = AppFactory.Password, ["__RequestVerificationToken"] = token }));
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         foreach (var url in urls) Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(url)).StatusCode);
-        if (role == Roles.Staff) {
-            await factory.WithDbAsync(async db => { (await db.Institutions.FindAsync(institution))!.IsActive=false; await db.SaveChangesAsync(); return true; });
+        if (role == Roles.Staff)
+        {
+            await factory.WithDbAsync(async db => { (await db.Institutions.FindAsync(institution))!.IsActive = false; await db.SaveChangesAsync(); return true; });
             foreach (var url in urls) Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync(url)).StatusCode);
         }
     }

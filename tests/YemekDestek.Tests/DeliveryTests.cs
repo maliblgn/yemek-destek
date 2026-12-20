@@ -159,9 +159,15 @@ public class DeliveryTests
         w.SetLocal(Day1, 13);
         await w.Distribution.ProcessDueAsync();
         // Simulate the active application at a second institution.
-        w.Db.MealApplications.Add(new MealApplication { ApplicantId = firstUser.Id,
-            DistributionDayId = otherDay, DistributionDate = Day1,
-            Status = ApplicationStatus.Approved, CreatedAt = w.Clock.UtcNow, StatusChangedAt = w.Clock.UtcNow });
+        w.Db.MealApplications.Add(new MealApplication
+        {
+            ApplicantId = firstUser.Id,
+            DistributionDayId = otherDay,
+            DistributionDate = Day1,
+            Status = ApplicationStatus.Approved,
+            CreatedAt = w.Clock.UtcNow,
+            StatusChangedAt = w.Clock.UtcNow
+        });
         await w.Db.SaveChangesAsync();
         w.SetLocal(Day1, 14);
         Assert.True((await w.Delivery.DeliverAsync(inst.Id, second, "staff")).Succeeded);

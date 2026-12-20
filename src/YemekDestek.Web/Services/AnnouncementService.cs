@@ -22,7 +22,10 @@ public class AnnouncementService(AppDbContext db, TimeProvider clock, AuditServi
         var a = await db.Announcements.FirstOrDefaultAsync(x => x.Id == id && (scope == null || x.InstitutionId == scope));
         return a is null ? null : new AnnouncementFormViewModel
         {
-            Id = a.Id, Title = a.Title, Body = a.Body, InstitutionId = a.InstitutionId,
+            Id = a.Id,
+            Title = a.Title,
+            Body = a.Body,
+            InstitutionId = a.InstitutionId,
             ExpiresOn = a.ExpiresAt is DateTime e ? DateOnly.FromDateTime(TurkeyTime.ToLocal(e)) : null
         };
     }

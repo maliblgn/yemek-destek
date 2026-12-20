@@ -16,8 +16,16 @@ public class SqlServerInstitutionRequestTests
     {
         using var w = new TestWorld(Environment.GetEnvironmentVariable("YEMEK_TEST_SQLSERVER"));
         var service = new InstitutionRequestService(w.Db, w.Clock, new AuditService(w.Db, new HttpContextAccessor(), w.Clock));
-        Assert.True((await service.SubmitAsync(new InstitutionRequestViewModel { Name="Concurrent Institution", Address="Address",
-            City="Konya", District="Meram", ContactName="Contact Person", ContactPhone="5551234567", Consent=true })).Succeeded);
+        Assert.True((await service.SubmitAsync(new InstitutionRequestViewModel
+        {
+            Name = "Concurrent Institution",
+            Address = "Address",
+            City = "Konya",
+            District = "Meram",
+            ContactName = "Contact Person",
+            ContactPhone = "5551234567",
+            Consent = true
+        })).Succeeded);
         var id = (await w.Db.InstitutionRequests.SingleAsync()).Id;
         var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(w.Db.Database.GetConnectionString()).Options;
         using var db1 = new AppDbContext(options);

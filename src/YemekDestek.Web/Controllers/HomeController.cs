@@ -25,7 +25,10 @@ public class HomeController(AppDbContext db, TimeProvider clock) : Controller
             .OrderBy(i => i.Name)
             .Select(i => new
             {
-                i.Name, i.Type, i.District, i.City,
+                i.Name,
+                i.Type,
+                i.District,
+                i.City,
                 Today = i.DistributionDays.FirstOrDefault(d => d.Date == today && d.Status != DistributionStatus.Cancelled)
             })
             .ToListAsync();
@@ -62,14 +65,23 @@ public class HomeController(AppDbContext db, TimeProvider clock) : Controller
         var today = TurkeyTime.Today(clock);
         var days = await db.DistributionDays.AsNoTracking().Where(d => d.Date == today && d.Institution.IsActive)
             .Select(d => new { Day = d, Applications = d.Applications.Count(a => a.Status != ApplicationStatus.Withdrawn && a.Status != ApplicationStatus.Cancelled) }).ToListAsync();
-        return Json(new { serverTime = now, distributions = days.Select(x => new {
-            id = x.Day.Id, capacity = x.Day.Capacity, applications = x.Applications,
-            phase = Services.DistributionService.GetPhase(x.Day, now).ToString(),
-            phaseLabel = Services.Display.Phase(Services.DistributionService.GetPhase(x.Day, now)),
-            badge = Services.Display.Badge(Services.DistributionService.GetPhase(x.Day, now)),
-            opensAt = x.Day.ApplicationOpensAt, closesAt = x.Day.ApplicationClosesAt,
-            pickupStartsAt = x.Day.PickupStartsAt, pickupEndsAt = x.Day.PickupEndsAt
-        }) });
+        return Json(new
+        {
+            serverTime = now,
+            distributions = days.Select(x => new
+            {
+                id = x.Day.Id,
+                capacity = x.Day.Capacity,
+                applications = x.Applications,
+                phase = Services.DistributionService.GetPhase(x.Day, now).ToString(),
+                phaseLabel = Services.Display.Phase(Services.DistributionService.GetPhase(x.Day, now)),
+                badge = Services.Display.Badge(Services.DistributionService.GetPhase(x.Day, now)),
+                opensAt = x.Day.ApplicationOpensAt,
+                closesAt = x.Day.ApplicationClosesAt,
+                pickupStartsAt = x.Day.PickupStartsAt,
+                pickupEndsAt = x.Day.PickupEndsAt
+            })
+        });
     }
 
     [HttpGet]

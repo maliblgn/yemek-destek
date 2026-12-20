@@ -44,8 +44,11 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var user = new ApplicationUser
         {
-            UserName = "+90" + phone, PhoneNumber = "+90" + phone, FullName = role + " " + phone,
-            InstitutionId = institutionId, CreatedAt = DateTime.UtcNow
+            UserName = "+90" + phone,
+            PhoneNumber = "+90" + phone,
+            FullName = role + " " + phone,
+            InstitutionId = institutionId,
+            CreatedAt = DateTime.UtcNow
         };
         var result = await users.CreateAsync(user, Password);
         Assert.True(result.Succeeded, string.Join(",", result.Errors.Select(e => e.Code)));
@@ -83,7 +86,9 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
         var token = await TokenAsync(client, "/giris");
         return await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["Phone"] = phone, ["Password"] = AppFactory.Password, ["__RequestVerificationToken"] = token
+            ["Phone"] = phone,
+            ["Password"] = AppFactory.Password,
+            ["__RequestVerificationToken"] = token
         }));
     }
 
@@ -138,7 +143,9 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
         using var client = factory.NewClient();
         var wrong = await client.PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["Phone"] = phone, ["Password"] = "wrong123", ["__RequestVerificationToken"] = await TokenAsync(client, "/giris")
+            ["Phone"] = phone,
+            ["Password"] = "wrong123",
+            ["__RequestVerificationToken"] = await TokenAsync(client, "/giris")
         }));
         var html = await wrong.Content.ReadAsStringAsync();
         Assert.Contains("Telefon numarası veya şifre hatalı.", html);
@@ -167,7 +174,8 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
         await LoginAsync(client, staffPhone);
         var response = await client.PostAsync("/gorevli/Counter/Search", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["phone"] = phone, ["__RequestVerificationToken"] = await TokenAsync(client, "/gorevli/Counter")
+            ["phone"] = phone,
+            ["__RequestVerificationToken"] = await TokenAsync(client, "/gorevli/Counter")
         }));
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("personel hesabına ait", html);
@@ -204,7 +212,8 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
     {
         var response = await factory.NewClient().PostAsync("/giris", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["Phone"] = "5550001111", ["Password"] = "x"
+            ["Phone"] = "5550001111",
+            ["Password"] = "x"
         }));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -237,9 +246,14 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
             await db.SaveChangesAsync();
             var day = new DistributionDay
             {
-                InstitutionId = b.Id, Date = DateOnly.FromDateTime(DateTime.UtcNow), Capacity = 5, CreatedAt = DateTime.UtcNow,
-                ApplicationOpensAt = DateTime.UtcNow.AddHours(1), ApplicationClosesAt = DateTime.UtcNow.AddHours(2),
-                PickupStartsAt = DateTime.UtcNow.AddHours(3), PickupEndsAt = DateTime.UtcNow.AddHours(4)
+                InstitutionId = b.Id,
+                Date = DateOnly.FromDateTime(DateTime.UtcNow),
+                Capacity = 5,
+                CreatedAt = DateTime.UtcNow,
+                ApplicationOpensAt = DateTime.UtcNow.AddHours(1),
+                ApplicationClosesAt = DateTime.UtcNow.AddHours(2),
+                PickupStartsAt = DateTime.UtcNow.AddHours(3),
+                PickupEndsAt = DateTime.UtcNow.AddHours(4)
             };
             db.DistributionDays.Add(day);
             await db.SaveChangesAsync();
@@ -263,7 +277,10 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
         var token = await TokenAsync(client, "/kayit");
         var form = new Dictionary<string, string>
         {
-            ["FullName"] = "Deneme Kullanıcı", ["Phone"] = "5550004001", ["Password"] = "guvenli123", ["ConfirmPassword"] = "guvenli123",
+            ["FullName"] = "Deneme Kullanıcı",
+            ["Phone"] = "5550004001",
+            ["Password"] = "guvenli123",
+            ["ConfirmPassword"] = "guvenli123",
             ["__RequestVerificationToken"] = token
         };
 
@@ -332,7 +349,11 @@ public class WebTests(AppFactory factory) : IClassFixture<AppFactory>
         {
             db.Notifications.Add(new Notification
             {
-                UserId = user.Id, Title = "Başvurunuz onaylandı", Body = "Teslim kodunuz 123456.", Link = "/panel", CreatedAt = DateTime.UtcNow
+                UserId = user.Id,
+                Title = "Başvurunuz onaylandı",
+                Body = "Teslim kodunuz 123456.",
+                Link = "/panel",
+                CreatedAt = DateTime.UtcNow
             });
             return await db.SaveChangesAsync();
         });

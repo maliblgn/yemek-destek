@@ -51,10 +51,19 @@ public class InstitutionsController(AppDbContext db, AuditService audit, TimePro
         if (i is null) return NotFound();
         return View("Form", new InstitutionFormViewModel
         {
-            Id = i.Id, Name = i.Name, Type = i.Type, Address = i.Address, District = i.District, City = i.City,
-            ContactPhone = i.ContactPhone, IsActive = i.IsActive, DefaultCapacity = i.DefaultCapacity,
-            DefaultApplicationOpens = i.DefaultApplicationOpens, DefaultApplicationCloses = i.DefaultApplicationCloses,
-            DefaultPickupStarts = i.DefaultPickupStarts, DefaultPickupEnds = i.DefaultPickupEnds
+            Id = i.Id,
+            Name = i.Name,
+            Type = i.Type,
+            Address = i.Address,
+            District = i.District,
+            City = i.City,
+            ContactPhone = i.ContactPhone,
+            IsActive = i.IsActive,
+            DefaultCapacity = i.DefaultCapacity,
+            DefaultApplicationOpens = i.DefaultApplicationOpens,
+            DefaultApplicationCloses = i.DefaultApplicationCloses,
+            DefaultPickupStarts = i.DefaultPickupStarts,
+            DefaultPickupEnds = i.DefaultPickupEnds
         });
     }
 

@@ -81,8 +81,14 @@ public class RetentionTests
         Assert.True((await roles.CreateAsync(new IdentityRole(Roles.Applicant))).Succeeded);
         var clock = new FakeClock(new DateTime(2026, 11, 15, 10, 0, 0, DateTimeKind.Utc));
         var old = clock.UtcNow.AddYears(-3);
-        var user = new ApplicationUser { UserName = "+905551234567", PhoneNumber = "+905551234567",
-            FullName = "Test Applicant", Email = "test@example.test", CreatedAt = old };
+        var user = new ApplicationUser
+        {
+            UserName = "+905551234567",
+            PhoneNumber = "+905551234567",
+            FullName = "Test Applicant",
+            Email = "test@example.test",
+            CreatedAt = old
+        };
         Assert.True((await users.CreateAsync(user)).Succeeded);
         Assert.True((await users.AddToRoleAsync(user, Roles.Applicant)).Succeeded);
         var stamp = user.SecurityStamp;
@@ -91,12 +97,25 @@ public class RetentionTests
         foreach (var status in new[] { ApplicationStatus.Pending, ApplicationStatus.Approved, ApplicationStatus.Waitlisted, ApplicationStatus.Delivered })
         {
             var date = DateOnly.FromDateTime(old.AddDays((int)status));
-            db.MealApplications.Add(new MealApplication { ApplicantId = user.Id, Status = status,
-                DistributionDate = date, CreatedAt = old, StatusChangedAt = old,
-                PickupCode = ((int)status).ToString("D6"), QrToken = "token-" + status,
+            db.MealApplications.Add(new MealApplication
+            {
+                ApplicantId = user.Id,
+                Status = status,
+                DistributionDate = date,
+                CreatedAt = old,
+                StatusChangedAt = old,
+                PickupCode = ((int)status).ToString("D6"),
+                QrToken = "token-" + status,
                 DeliveredAt = status == ApplicationStatus.Delivered ? old : null,
-                DistributionDay = new DistributionDay { Institution = inst, Date = date, Capacity = 10,
-                    CreatedAt = old, Status = DistributionStatus.Completed } });
+                DistributionDay = new DistributionDay
+                {
+                    Institution = inst,
+                    Date = date,
+                    Capacity = 10,
+                    CreatedAt = old,
+                    Status = DistributionStatus.Completed
+                }
+            });
         }
         db.Notifications.Add(new Notification { UserId = user.Id, Title = "Test", Body = "Test", CreatedAt = old });
         db.PriorityPasses.Add(new PriorityPass { ApplicantId = user.Id, Institution = inst, SourceDate = DateOnly.FromDateTime(old), CreatedAt = old });

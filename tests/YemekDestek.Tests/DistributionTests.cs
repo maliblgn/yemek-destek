@@ -327,5 +327,6 @@ public class DistributionTests
         Assert.True((await w.Distribution.CloseEarlyAsync(day, inst.Id)).Succeeded);
         Assert.Equal(ApplicationStatus.Approved, w.Reload(id).Status);
         Assert.False((await w.Distribution.CloseEarlyAsync(day, inst.Id)).Succeeded);
-    }}
+    }
+}
 

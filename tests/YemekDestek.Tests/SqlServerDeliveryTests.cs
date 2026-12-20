@@ -109,5 +109,6 @@ public class SqlServerDeliveryTests
         Assert.Single(results, r => r.Succeeded);
         var status = await db.DistributionDays.AsNoTracking().Where(d => d.Id == day).Select(d => d.Status).SingleAsync();
         Assert.False(status == DistributionStatus.Cancelled && w.Reload(id).Status == ApplicationStatus.Delivered);
-    }}
+    }
+}
 
