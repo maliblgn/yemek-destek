@@ -9,7 +9,7 @@
 <header class="yd-topbar @(hasSidebar ? "has-sidebar" : "has-public-nav")">
     @if (hasSidebar)
     {
-        <button type="button" class="yd-icon-btn yd-menu-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Menüyü aç/kapat">
+        <button type="button" class="yd-icon-btn yd-menu-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Menüyü aç">
             <i class="bi bi-list" aria-hidden="true"></i>
         </button>
     }
@@ -32,13 +32,19 @@
             {
                 <a href="@homeUrl" class="@(onHome ? "active" : "")" aria-current="@(onHome ? "page" : null)">@User.HomeLabel()</a>
                 <a href="/nasil-isler" class="@(path == "/nasil-isler" ? "active" : "")" aria-current="@(path == "/nasil-isler" ? "page" : null)">Nasıl İşler?</a>
+                @* On phones the account actions move into this menu so the header keeps 40px targets. *@
+                <span class="yd-nav-separator yd-mobile-only" aria-hidden="true"></span>
+                <a class="yd-mobile-only" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-person" aria-hidden="true"></i> Hesap ayarları</a>
+                <form method="post" asp-area="" asp-controller="Account" asp-action="Logout" class="yd-mobile-only">
+                    <button type="submit" class="yd-nav-button"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Çıkış yap</button>
+                </form>
             }
             else
             {
                 <a href="/" class="@(path == "" ? "active" : "")" aria-current="@(path == "" ? "page" : null)">Ana sayfa</a>
                 <a href="/nasil-isler" class="@(path == "/nasil-isler" ? "active" : "")" aria-current="@(path == "/nasil-isler" ? "page" : null)">Nasıl İşler?</a>
                 <a href="/kurum-basvurusu" class="@(path.StartsWith("/kurum-basvurusu") ? "active" : "")" aria-current="@(path.StartsWith("/kurum-basvurusu") ? "page" : null)">Kurumunuzu tanıtın <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-                <a class="yd-mobile-login" href="/giris"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Giriş Yap</a>
+                <a class="yd-mobile-only" href="/giris"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Giriş Yap</a>
             }
         </nav>
     }
@@ -56,10 +62,10 @@
             {
                 @await Component.InvokeAsync("NotificationBell")
             }
-            <a class="yd-icon-btn" asp-area="" asp-controller="Account" asp-action="Profile" aria-label="Hesabım" title="Hesabım">
+            <a class="yd-icon-btn yd-desktop-only" asp-area="" asp-controller="Account" asp-action="Profile" aria-label="Hesabım" title="Hesabım">
                 <i class="bi bi-person" aria-hidden="true"></i>
             </a>
-            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout" class="m-0">
+            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout" class="m-0 yd-desktop-only">
                 <button type="submit" class="yd-icon-btn logout" aria-label="Çıkış yap" title="Çıkış yap">
                     <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                 </button>
@@ -78,3 +84,4 @@
         </button>
     }
 </header>
+<div class="yd-backdrop" data-menu-backdrop hidden></div>
