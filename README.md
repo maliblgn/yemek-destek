@@ -26,6 +26,8 @@ Görevlinin dağıtım ekranı: sıralanmış liste, bekleme listesi ve teslim i
 |---|---|
 | ![Yönetici](docs/images/admin-overview.png) | ![Mobil](docs/images/applicant-mobile-dark.png) |
 
+Proje sunumu: [docs/Yemek-Destek-Sunum.pptx](docs/Yemek-Destek-Sunum.pptx)
+
 ## Nasıl çalışır
 
 Kurum görevlisi, o gün artan porsiyon sayısı belli olunca bir dağıtım açar: kontenjan, başvuru saatleri ve teslim saatleri. Başvuru saatlerinde ihtiyaç sahipleri sisteme girip başvurur ve canlı sıralarını görür. Başvuru süresi bitince sistem sıralamayı yapar: önce bir önceki dağıtımda bekleme listesinde kalanlar (kendi aralarındaki eski sıralarıyla), ardından başvuru saatine göre ilk gelenler. Kontenjan kadar kişi onaylanır ve her birine QR kod ile 6 haneli teslim kodu verilir. Kalanlar bekleme listesine alınır; o kurumun bir sonraki dağıtımına başvurursa öncelikli sıraya geçer, başvurmazsa bu hak düşer.
